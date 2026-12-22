@@ -83,6 +83,10 @@ if (typeof SPRITES_PALETA !== 'undefined'){
   }
 }
 
+/* o arquivo único (e o artefato) trazem as artes dentro; no modo pasta,
+   o navegador pede cada uma pelo caminho */
+const SPRITES_NO_ARQUIVO = Object.keys(SPRITES_EMBUTIDOS).length > 0;
+
 /* vista: 'icone' | 'frente' | 'costas' */
 function caminhoSprite(dexId, vista, shiny){
   const chave = (shiny && vista !== 'icone') ? vista + 'Shiny' : vista;
@@ -95,14 +99,111 @@ function caminhoSprite(dexId, vista, shiny){
    no arquivo único só existe o que foi embutido, e pedir o resto seria
    um erro de rede por Pokémon antes de cair na arte parada. O artefato
    publicado é a exceção (SPRITES_ANI_AO_LADO, do build.py): as GIFs não
-   cabem no teto de 16 MB da página e vão como arquivos do lado dela, no
-   mesmo caminho da pasta, e cada uma carrega quando aparece. */
-function caminhoSpriteAni(dexId, vista, shiny){
+   cabem no teto de 16 MB da página e vão do lado dela (AniDeFora). */
+function relSpriteAni(dexId, vista, shiny){
   if (vista !== 'frente' && vista !== 'costas') return null;
-  const rel = SPRITES_BASE + SPRITES_PASTA[vista + 'Ani' + (shiny ? 'Shiny' : '')] + dexId + '.gif';
-  if (Object.keys(SPRITES_EMBUTIDOS).length)
-    return SPRITES_EMBUTIDOS[rel] || (typeof SPRITES_ANI_AO_LADO !== 'undefined' && SPRITES_ANI_AO_LADO ? rel : null);
-  return rel;
+  return SPRITES_BASE + SPRITES_PASTA[vista + 'Ani' + (shiny ? 'Shiny' : '')] + dexId + '.gif';
+}
+function caminhoSpriteAni(dexId, vista, shiny){
+  const rel = relSpriteAni(dexId, vista, shiny);
+  if (!rel) return null;
+  if (!SPRITES_NO_ARQUIVO) return rel;
+  return SPRITES_EMBUTIDOS[rel] || AniDeFora.caminho(rel);
+}
+
+/* ============================================================
+   AS GIFS DO LADO DA PÁGINA PUBLICADA
+
+   Uma versão do artefato guarda no máximo 512 arquivos, e as GIFs são
+   mais de mil. As normais de frente e de costas dos 251 vão como
+   arquivos do lado da página, no caminho da pasta, e carregam como
+   qualquer <img>. O resto chega por fetch na primeira vez que aparece:
+   o shiny que é o normal com outra paleta monta-se em cima do arquivo
+   normal (as tabelas vêm na página, como as do arquivo único), e o
+   shiny que difere em outra coisa e os de Hoenn vêm num pacote JSON
+   (pacotes-ani/, um base64 por GIF).
+
+   Até a GIF chegar, a arte parada fica no lugar, marcada com
+   data-ani-depois, e a GIF entra por cima quando chega: a imagem velha
+   fica na tela até a nova estar pronta, e só no load a classe muda, o
+   tamanho se acerta e o animador para de respirar por cima. Esse load
+   roda antes dos outros (captura): o balão do tutorial, que se
+   reposiciona quando o Smeargle carrega, já mede a GIF no tamanho
+   dela. Da segunda vez em diante, a GIF já está pronta e o <img> sai
+   com ela.
+   ============================================================ */
+const AniDeFora = {
+  spec: (typeof SPRITES_ANI_AO_LADO === 'object' && SPRITES_ANI_AO_LADO) || null,
+  prontos: {},     // caminho → blob: da GIF montada
+  pedidos: {},     // caminho → Promise do blob (ou null, se não veio)
+  pacotes: {},     // arquivo do pacote → Promise do JSON
+
+  /* o arquivo do lado da página, a GIF que já chegou, ou null */
+  caminho(rel){
+    const s = this.spec;
+    if (!s) return null;
+    if (this.prontos[rel]) return this.prontos[rel];
+    if (s.arquivos.some(p => rel.startsWith(p)) && this.dex(rel) <= s.ate) return rel;
+    return null;
+  },
+  dex(rel){ return parseInt(rel.slice(rel.lastIndexOf('/') + 1), 10) || 0; },
+  /* a GIF que ainda vem: pede, e devolve o caminho dela pra marcar o <img> */
+  depois(rel){
+    const s = this.spec;
+    if (!s || !rel || this.prontos[rel]) return null;
+    if (!((s.paletas && s.paletas[rel]) || (s.pacotes && s.pacotes[rel]))) return null;
+    this.pedir(rel);
+    return rel;
+  },
+  pedir(rel){
+    if (this.pedidos[rel]) return this.pedidos[rel];
+    const s = this.spec, pal = s.paletas && s.paletas[rel];
+    const bytes = pal
+      ? fetch(pal[0]).then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error(r.status))).then(buf => {
+          const b = new Uint8Array(buf);
+          for (const [ini, tab] of pal[1]) b.set(bytesDeBase64(tab), ini);
+          return b;
+        })
+      : this.pacote(s.pacotes[rel]).then(o => o && o[rel] ? bytesDeBase64(o[rel]) : Promise.reject(new Error('fora do pacote')));
+    return this.pedidos[rel] = bytes.then(b => {
+      const url = URL.createObjectURL(new Blob([b], {type:'image/gif'}));
+      this.prontos[rel] = url;
+      this.trocar(rel, url);
+      return url;
+    }, () => null);
+  },
+  pacote(arq){
+    return this.pacotes[arq] || (this.pacotes[arq] =
+      fetch(arq).then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))));
+  },
+  /* a arte parada que esperava essa GIF vira a GIF, onde estiver */
+  trocar(rel, url){
+    for (const img of document.querySelectorAll('img[data-ani-depois]')){
+      if (img.getAttribute('data-ani-depois') !== rel) continue;
+      img.removeAttribute('data-ani-depois');
+      const parado = img.getAttribute('src');
+      img.dataset.parado = parado;
+      const chegou = () => {
+        img.removeEventListener('error', falhou);
+        img.classList.add('ani');
+        ajustarSpriteAni(img);
+        const lut = img.closest('.lutador');
+        if (lut && typeof AnimadorSprite !== 'undefined'){
+          const lado = lut.classList.contains('aliado') ? 'aliado' : 'inimigo';
+          if (AnimadorSprite.estado[lado] === ESTADOS_SPRITE.IDLE) AnimadorSprite.repouso(lado);
+        }
+      };
+      const falhou = () => { img.removeEventListener('load', chegou, true); img.src = parado; };
+      img.addEventListener('load', chegou, {once:true, capture:true});
+      img.addEventListener('error', falhou, {once:true});
+      img.src = url;
+    }
+  }
+};
+function bytesDeBase64(s){
+  const bin = atob(s), u = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+  return u;
 }
 
 /* O <img> pronto, já sabendo se aquele bicho é brilhante.
@@ -113,6 +214,9 @@ function imgSprite(p, vista, opcoes){
   const o = opcoes || {};
   const parado = caminhoSprite(p.dex, vista, p.shiny);
   const ani = o.estatico ? null : caminhoSpriteAni(p.dex, vista, p.shiny);
+  /* no artefato, a GIF que ainda vem por fetch: a parada fica até ela chegar */
+  const depois = (ani || o.estatico || !SPRITES_NO_ARQUIVO) ? null
+    : AniDeFora.depois(relSpriteAni(p.dex, vista, p.shiny));
   const classes = ['sprite', 'sprite-' + vista];
   if (ani) classes.push('ani');
   if (o.oculto) classes.push('silhueta');
@@ -123,7 +227,7 @@ function imgSprite(p, vista, opcoes){
      layout fecha */
   if (ani) return `<img class="${classes.join(' ')}" src="${ani}" data-parado="${parado}" alt="${alt}" loading="lazy"
     onload="ajustarSpriteAni(this)" onerror="spriteParado(this)">`;
-  return `<img class="${classes.join(' ')}" src="${parado}" alt="${alt}" loading="lazy"
+  return `<img class="${classes.join(' ')}" src="${parado}"${depois ? ` data-ani-depois="${depois}"` : ''} alt="${alt}" loading="lazy"
     onerror="this.remove()">`;
 }
 

@@ -22,8 +22,9 @@ SPRITES_FORA = ('sprites_nds/battle/back/', 'sprites_nds/battle/back_shiny/',
 # As GIFs animadas de Black/White (33 MB; 22 MB com o shiny pela paleta,
 # mais abaixo) entram só no arquivo único que fica no repositório, e que
 # tem que ficar abaixo dos 50 MB do aviso do GitHub; o artefato publicado
-# tem teto de 16 MB e sai sem elas embutidas — lá elas vão como arquivos
-# do lado da página, e a que faltar cai sozinha na arte parada.
+# tem teto de 16 MB e sai sem elas embutidas — lá elas vão do lado da
+# página (ver "o que o artefato leva do lado da página", mais abaixo), e
+# a que faltar cai sozinha na arte parada.
 SPRITES_SO_NO_UNICO = ('sprites_nds/battle/front_ani/', 'sprites_nds/battle/back_ani/',
                        'sprites_nds/battle/front_ani_shiny/', 'sprites_nds/battle/back_ani_shiny/')
 sprites = {}
@@ -164,8 +165,8 @@ def montar(dados, paletas=None, ani_ao_lado=False):
         blocos.insert(0, '/* ===== shiny animado pela paleta (' + str(len(paletas)) + ') ===== */\n'
                          'const SPRITES_PALETA = ' + json.dumps(paletas, separators=(',', ':')) + ';')
     if ani_ao_lado:
-        blocos.insert(0, '/* as GIFs da luta vão do lado da página publicada (caminhoSpriteAni) */\n'
-                         'const SPRITES_ANI_AO_LADO = true;')
+        blocos.insert(0, '/* as GIFs da luta vão do lado da página publicada (caminhoSpriteAni, AniDeFora) */\n'
+                         'const SPRITES_ANI_AO_LADO = ' + json.dumps(ani_ao_lado, separators=(',', ':')) + ';')
     if dados:
         blocos.insert(0, '/* ===== sprites embutidos (' + str(len(dados)) + ') ===== */\n'
                          'const SPRITES_DATA = ' + json.dumps(dados, separators=(',', ':')) + ';')
@@ -179,12 +180,66 @@ print(f'pokerpg.html — {os.path.getsize("pokerpg.html")/1024:.0f} KB '
 if os.path.getsize('pokerpg.html') > 50 * 1024 * 1024:
     print('  ATENÇÃO: passou de 50 MB, o GitHub avisa a cada push (ver CLAUDE.md, "A arte é de corpo inteiro")')
 
+# ---- o que o artefato leva do lado da página ----
+# Uma versão do artefato guarda no máximo 512 arquivos, e as GIFs são
+# mais de mil. As normais de frente e de costas dos 251 vão como
+# arquivos, no caminho da pasta (502), e carregam como qualquer <img>.
+# O resto chega por fetch na primeira vez que aparece (AniDeFora, em
+# js/data/sprites.js): o shiny que é o normal com outra paleta monta-se
+# em cima do arquivo normal, com as tabelas que vão na página, e o shiny
+# que difere em outra coisa e os de Hoenn vão em pacotes JSON
+# (pacotes-ani/, um base64 por GIF, gerados aqui e fora do git).
+# artefato-arquivos.json é a lista do que publicar.
+from itertools import groupby
+TETO_DE_ARQUIVOS = 512
+AO_LADO = (f'{SPRITES_DIR}/battle/front_ani/', f'{SPRITES_DIR}/battle/back_ani/')
+ATE_AO_LADO = 251
+PASTA_DOS_PACOTES = 'pacotes-ani'
+TETO_DO_PACOTE = int(1.75 * 2**20)   # bytes de GIF por pacote, antes do base64
+
+def dex_do(caminho):
+    return int(caminho.rsplit('/', 1)[1].split('.')[0])
+
+ao_lado = sorted((c for c in animadas if c.startswith(AO_LADO) and dex_do(c) <= ATE_AO_LADO),
+                 key=lambda c: (AO_LADO.index(c[:c.rindex('/') + 1]), dex_do(c)))
+fica = set(ao_lado)
+fora_do_lado = [c for c in animadas if c not in fica]
+# os de Hoenn juntos (aparecem juntos, nos times das ilhas); o shiny
+# inteiro por número, com a frente e as costas do mesmo no mesmo pacote
+grupos = [('hoenn', sorted((c for c in fora_do_lado if '_shiny/' not in c), key=dex_do)),
+          ('brilho', sorted((c for c in fora_do_lado if '_shiny/' in c), key=lambda c: (dex_do(c), c)))]
+pacotes, pacote_de = {}, {}
+for nome, lista in grupos:
+    partes, peso = [[]], 0
+    for _, grupo in groupby(lista, key=dex_do):
+        grupo = list(grupo)
+        b = sum(len(animadas[c]) for c in grupo)
+        if partes[-1] and peso + b > TETO_DO_PACOTE * 4 / 3:
+            partes.append([]); peso = 0
+        partes[-1].extend(grupo); peso += b
+    for i, parte in enumerate(x for x in partes if x):
+        arq = f'{PASTA_DOS_PACOTES}/{nome}-{i + 1}.json'
+        pacotes[arq] = {c: animadas[c].split(',', 1)[1] for c in parte}
+        for c in parte:
+            pacote_de[c] = arq
+sem_normal = [c for c, (n, _) in paletas.items() if n not in fica]
+if sem_normal:
+    raise SystemExit(f'shiny pela paleta sem o normal do lado da página: {sem_normal[:3]}')
+if os.path.isdir(PASTA_DOS_PACOTES):
+    for a in os.listdir(PASTA_DOS_PACOTES):
+        if a.endswith('.json'):
+            os.remove(os.path.join(PASTA_DOS_PACOTES, a))
+if pacotes:
+    os.makedirs(PASTA_DOS_PACOTES, exist_ok=True)
+    for arq, conteudo in pacotes.items():
+        open(arq, 'w', encoding='utf-8').write(json.dumps(conteudo, separators=(',', ':')))
+do_lado = {'arquivos': list(AO_LADO), 'ate': ATE_AO_LADO, 'pacotes': pacote_de, 'paletas': paletas}
+
 # variante para publicação como Artifact: sem doctype/html/body (o host envolve)
 # e sem as GIFs, que não cabem no teto de 16 MB — menos as da abertura. As
-# da luta vão publicadas como arquivos do lado da página, no caminho da
-# pasta (sprites_nds/battle/*_ani*/), e o jogo pede cada uma quando ela
-# aparece (SPRITES_ANI_AO_LADO)
-saida = montar(dict(sprites, **da_abertura), ani_ao_lado=True)
+# da luta vão do lado da página, como diz o bloco acima, e o jogo pede
+# cada uma quando ela aparece (SPRITES_ANI_AO_LADO)
+saida = montar(dict(sprites, **da_abertura), ani_ao_lado=do_lado)
 titulo = '<title>Pok\u00e9RPG</title>'
 # a descrição que a busca da publicação lê, logo depois do título
 titulo += ('\n<meta name="claude:search" content="Pok\u00e9RPG \u00e9 um RPG de texto em Kanto, '
@@ -201,3 +256,18 @@ corpo  = corpo.replace("tom(t){ document.body.setAttribute('data-tom', t || 'lev
                        "tom(t){ document.documentElement.setAttribute('data-tom', t || 'leve'); }")
 open('artefato.html', 'w', encoding='utf-8').write(titulo + '\n' + estilo + '\n' + corpo.strip() + '\n')
 print(f'artefato.html — {os.path.getsize("artefato.html")/1024:.0f} KB (para publicar)')
+if os.path.getsize('artefato.html') > 16 * 2**20:
+    print('  ATENÇÃO: passou do teto de 16 MB da publicação')
+
+# a lista do que publicar: a página, as GIFs do lado e os pacotes, cada
+# um no caminho em que a página pede (publish_files leva 256 por vez)
+publicar = ([{'as': 'index.html', 'path': os.path.abspath('artefato.html')}]
+            + [{'as': c, 'path': os.path.abspath(c)} for c in ao_lado]
+            + [{'as': a, 'path': os.path.abspath(a)} for a in pacotes])
+open('artefato-arquivos.json', 'w', encoding='utf-8').write(
+    '[\n' + ',\n'.join(json.dumps(x, ensure_ascii=False) for x in publicar) + '\n]\n')
+print(f'  do lado da página: {len(ao_lado)} GIFs, {len(pacotes)} pacotes '
+      f'({sum(os.path.getsize(a) for a in pacotes)/2**20:.1f} MB, {len(pacote_de)} GIFs) e {len(paletas)} shiny '
+      f'pela paleta — {len(publicar)} arquivos pra publicar (artefato-arquivos.json, teto de {TETO_DE_ARQUIVOS})')
+if len(publicar) > TETO_DE_ARQUIVOS:
+    print(f'  ATENÇÃO: passou do teto de {TETO_DE_ARQUIVOS} arquivos de uma versão do artefato')

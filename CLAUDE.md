@@ -374,15 +374,41 @@ vista, pela cor: GIF nova ou trocada passa por ali. Sem a GIF a `<img>` cai sozi
 (`spriteParado`). O `pokerpg.html` **embute as GIFs**
 (`SPRITES_SO_NO_UNICO` no `build.py`; ~42 MB, ~4 s pra carregar); o
 `artefato.html` não, porque a publicação tem teto de 16 MB. Lá elas vão
-**como arquivos do lado da página**, no mesmo caminho da pasta
-(`sprites_nds/battle/front_ani/25.gif` e as outras três), e o build
-põe `SPRITES_ANI_AO_LADO` no artefato pra `caminhoSpriteAni` pedir cada
-uma quando ela aparece. Publicar o jogo é publicar a página e as quatro
-pastas (uns 1.050 arquivos, 36 MB: o `publish_files` leva 256 por vez, e
-a que ainda não subiu cai na arte parada). Foi o relatório da jogada
-que pediu: o jogo publicado era todo parado, menos a abertura (ver "A
-abertura"), que continua embutida pra animar antes de qualquer arquivo
-chegar.
+**do lado da página**, e uma versão do artefato guarda **no máximo 512
+arquivos** (a publicação recusa o 513º), contra 1.051 GIFs. Por isso
+são dois caminhos, que o build escreve no `SPRITES_ANI_AO_LADO` do
+artefato:
+- as normais de frente e de costas dos 251 vão como **arquivos**, no
+  mesmo caminho da pasta (`sprites_nds/battle/front_ani/25.gif`), e
+  carregam como qualquer `<img>` (502 arquivos);
+- o resto chega **por fetch** na primeira vez que aparece (`AniDeFora`,
+  em `sprites.js`): o shiny que é o normal com outra paleta monta-se em
+  cima do arquivo normal, com as tabelas que vão na página (as mesmas
+  363 do arquivo único), e o shiny que difere em outra coisa e os de
+  Hoenn vêm em **pacotes JSON** (`pacotes-ani/`, um base64 por GIF, a
+  frente e as costas do mesmo bicho no mesmo pacote), que o build gera
+  fora do git. Até a GIF chegar, a arte parada fica no lugar
+  (`data-ani-depois`), e ela entra por cima quando chega: a imagem velha
+  fica na tela até a nova estar pronta, e só no `load` (ouvinte de
+  captura, antes dos outros) a classe muda, o tamanho se acerta e o
+  animador para de respirar. Da segunda vez em diante o `<img>` já sai
+  com a GIF.
+
+Publicar o jogo é publicar o que o build lista em
+`artefato-arquivos.json` (a página, as 502 GIFs e os pacotes: 508
+arquivos; o `publish_files` leva 256 por vez, e o que ainda não subiu
+cai na arte parada). Arquivo novo do lado da página conta nesse teto,
+e o build avisa quando passa. Por `file://` o navegador não deixa
+fazer fetch: ali o que vem por pacote fica parado, e o `chk-celular`
+passa assim. O teste do fetch é o `node ferramentas/chk-publicado.js`
+(depois do build): ele serve a página por HTTP só com o que o
+`artefato-arquivos.json` lista, e confere o shiny pela paleta, o de
+pacote, o de Hoenn, o Smeargle do tutorial, os bytes de cada GIF
+montada contra a original e que nada fora da lista é pedido. Mexeu no
+`AniDeFora` ou no que o build põe do lado da página, roda ali. Foi o relatório da
+jogada que pediu: o jogo publicado era todo parado, menos a abertura
+(ver "A abertura"), que continua embutida pra animar antes de qualquer
+arquivo chegar.
 
 O `pokerpg.html` fica no repositório e tem que ficar **abaixo de 50 MB**,
 o aviso do GitHub (já passou: 57 MB). O que segura é a paleta: 363 dos
@@ -758,7 +784,8 @@ ganhar**: os números ficam na folha de regras.
   de 200vmax) com o brilho dourado pulsando por cima; o overlay fica na
   camada 95, por cima da luta e do topo e por baixo das janelas (100).
 - O Smeargle é o `imgSprite` de sempre (`GUIA_DO_TUTORIAL`): a GIF
-  brilhante no arquivo único e a arte parada no artefato, a 2× no
+  brilhante no arquivo único e, no artefato, a parada até a brilhante
+  chegar pela paleta (ver "A arte é de corpo inteiro"), a 2× no
   computador (pixel inteiro) e 1,25× no celular, encostado no balão e
   olhando pro botão (a arte de frente olha pra esquerda; `olha-direita`
   vira). A caixa abraça a arte, então o balão se reposiciona quando ela
@@ -3928,8 +3955,10 @@ Campeão não recebe de novo: a coroação só diz da passagem do norte.
 - A ordem dos scripts está em `index.html`. Script novo entra lá.
 - `python3 build.py` gera `pokerpg.html` e `artefato.html` (arquivo único
   com sprites, cenários, ícones, rostos, insígnias e gritos embutidos; o
-  artefato leva também as GIFs da abertura). Rodar depois de qualquer
-  mudança em js/ ou css/.
+  artefato leva também as GIFs da abertura), e pro artefato os pacotes
+  de GIF (`pacotes-ani/`) e a lista do que publicar
+  (`artefato-arquivos.json`), os dois fora do git. Rodar depois de
+  qualquer mudança em js/ ou css/.
 - O build cola os estilos **uma vez**, no lugar do primeiro `<link>`.
   O `re.sub` de antes punha todas as folhas no lugar de cada `<link>`:
   com sete folhas o CSS ia sete vezes, 3 MB a mais em cada arquivo, e
