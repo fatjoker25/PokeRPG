@@ -523,6 +523,19 @@ button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg), 0 0 0 4px var(
     var(--ar-alto-1) 0%, var(--ar-alto-2) 40%,
     var(--ar-baixo-1) 40%, var(--ar-baixo-2) 100%);
 }
+/* no notebook de tela baixa (1280×800), o topo, a arena de 460 e o bloco
+   de baixo não cabiam: o quarto golpe e o Voltar ficavam embaixo da
+   borda, e rolar punha a ficha do adversário embaixo do topo grudado. A
+   arena encolhe pela altura, até 300, e o bloco de baixo fica com os
+   seus 282 (a conta dele, mais abaixo, já dá isso) */
+@media (min-width:900px) and (max-height:899px){
+  .arena{--cena-alt:clamp(300px, calc(100vh - 440px), 460px)}
+}
+/* e na tela larga e alta sobra cena: os dois crescem (o de lá fica no
+   dobro exato da arte de 96) */
+@media (min-width:1200px) and (min-height:900px){
+  .arena{--arte-eu:240px; --arte-ele:192px}
+}
 @media (max-width:899px){
   .arena{--cena-alt:380px; --arte-eu:160px; --arte-ele:132px; --hud-l:min(300px, 44%)}
 }
@@ -2334,6 +2347,16 @@ h3.cat-item{
   .pc-acao{grid-column:1 / -1}
   .pc-bt{flex:1 1 auto;justify-content:center}
 }
+/* no celular estreito, duas colunas cortavam quase todo nome ("Pikach…",
+   "Snorla…"): uma coluna, cada Pokémon numa linha baixa, o nível à
+   direita do nome e a barra embaixo */
+@media (max-width:399px){
+  .pc-grade{grid-template-columns:1fr;gap:5px}
+  .pc-slot{grid-template-columns:30px minmax(0, 1fr) auto;grid-template-areas:'ic nome nv' 'ic barra barra';gap:2px 8px;padding:4px 9px 5px}
+  .pc-slot .pc-nv{align-self:center}
+  .pc-slot.vazio{min-height:34px}
+  .pc-grade.caixa{max-height:236px}
+}
 
 /* ============================================================
    POKÉNAV — aparelho azul de tampa, tela de cristal
@@ -3261,6 +3284,31 @@ h3.com-mapa{display:flex;align-items:center;justify-content:space-between;gap:8p
 .mapa-kanto .mp-ilha.gelo{fill:#dbeef5;stroke:#7fa7b8}
 .mapa-kanto .mp-arena{fill:none;stroke:#e8d8a8;stroke-width:2.4;stroke-dasharray:2.5 2}
 .mapa-kanto .mp-ruina{fill:#b9ad93;stroke:#6e6450;stroke-width:.8}
+/* o palco do mapa: no celular aproxima em 2× (Exploracao.mapaZoom) e
+   rola por dentro; a lupa só existe ali */
+.mapa-palco{position:relative}
+.mapa-zoom{display:none}
+@media (max-width:560px){
+  .mapa-rolo{overflow:hidden;border-radius:12px;overscroll-behavior:contain}
+  .mapa-palco.zoom .mapa-rolo{overflow:auto;scrollbar-width:none;aspect-ratio:284 / 226}
+  .mapa-palco.zoom .mapa-rolo::-webkit-scrollbar{display:none}
+  .mapa-palco.zoom .mapa-rolo > svg{width:200%;max-width:none;border-radius:0}
+  .mapa-zoom{
+    display:inline-flex;align-items:center;gap:5px;position:absolute;
+    right:6px;bottom:6px;z-index:2;min-height:32px;padding:4px 10px 4px 7px;
+    border:0;border-radius:999px;cursor:pointer;color:#10202e;
+    font:800 13px/1 var(--letra-hud, var(--fonte));
+    background:#f4efe0;box-shadow:0 3px 0 #5a4a2a, 0 8px 16px -8px rgba(0,0,0,.8);
+  }
+  /* o desenho da lupa não é o mapa: o ".mapa-kanto svg" pintava o mar nele */
+  .mapa-kanto .mapa-zoom svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2.2;
+    background:none;box-shadow:none;border-radius:0}
+  /* fora do zoom o botão encosta no canto e fala pouco: no canto de
+     baixo do mapa fica o mar */
+  .mapa-palco:not(.zoom) .mapa-zoom{font-size:12px;opacity:.94}
+  .mapa-zoom:active{transform:translateY(2px);box-shadow:0 1px 0 #5a4a2a}
+  .mapa-zoom:focus-visible{outline:2px solid #ffe066;outline-offset:2px}
+}
 .mapa-abas{display:flex;gap:6px;margin:-2px 0 10px}
 .mapa-aba{flex:1 1 0;min-height:34px;border-radius:999px;border:1px solid var(--borda);
   background:color-mix(in srgb, var(--painel) 70%, transparent);color:var(--texto-fraco);
@@ -3334,7 +3382,7 @@ h3.com-mapa{display:flex;align-items:center;justify-content:space-between;gap:8p
     grid-template-areas:'topo topo' 'mapa info' 'mapa leg';column-gap:18px}
   .mapa-kanto .mapa-topo{grid-area:topo}
   .mapa-kanto .mapa-abas{grid-area:topo;align-self:end;justify-self:end;margin:0;max-width:280px;width:100%}
-  .mapa-kanto > svg{grid-area:mapa;align-self:start}
+  .mapa-kanto > .mapa-palco{grid-area:mapa;align-self:start}
   .mapa-kanto .mapa-info{grid-area:info;align-self:start;margin-top:0}
   .mapa-kanto .mapa-legenda{grid-area:leg;display:grid;grid-template-columns:max-content max-content;gap:7px 22px;margin:12px 4px 0}
 }
@@ -4545,6 +4593,8 @@ h3.sec-ir{--sec:#5aa7ff}
 /* nada tocado (bolso vazio, ou só aparelhos): o lugar da ficha fica vazio,
    sem forro; no celular nem o lugar, e a lista fica com a altura toda */
 .moch-ficha:empty{background:none;box-shadow:none}
+/* a volta pra lista só existe no celular, onde a ficha cobre a lista */
+.mf-volta{display:none}
 .mf{flex:1 0 auto;display:flex;flex-direction:column;gap:12px;animation:aparece .22s var(--suave) backwards}
 .mf-topo{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .mf-pedestal{
@@ -4627,10 +4677,31 @@ h3.sec-ir{--sec:#5aa7ff}
   .modal.mochila.mochila-cheia{height:calc(100dvh - 24px);padding:10px 10px 12px;border-radius:18px}
   .modal-fundo.fundo-mochila{padding:12px}
   .modal.mochila-cheia > .modal-x{top:12px;right:12px}
+  /* a lista fica com a altura toda: com a ficha embaixo, no iPhone 13
+     cabia um item e meio. Tocar num item abre a ficha por cima da lista
+     (.vendo-ficha), e o "‹ Lista" fecha */
   .moch{
-    grid-template-columns:minmax(0, 1fr);grid-template-rows:auto auto minmax(0, 1fr) fit-content(48%);
-    grid-template-areas:"cab" "bolsos" "lista" "ficha";gap:8px;
+    position:relative;
+    grid-template-columns:minmax(0, 1fr);grid-template-rows:auto auto minmax(0, 1fr);
+    grid-template-areas:"cab" "bolsos" "lista";gap:8px;
   }
+  .moch-ficha{
+    position:absolute;left:0;right:0;bottom:0;top:auto;max-height:78%;z-index:3;
+    border-radius:18px 18px 16px 16px;
+    box-shadow:inset 0 0 0 1px var(--moch-linha), 0 -16px 30px -10px rgba(0,0,0,.75);
+    transform:translateY(calc(100% + 16px));visibility:hidden;
+    transition:transform .24s var(--suave), visibility 0s linear .24s;
+  }
+  .moch.vendo-ficha .moch-ficha{transform:none;visibility:visible;transition:transform .26s var(--suave), visibility 0s}
+  .moch.vendo-ficha .moch-lista{filter:brightness(.62) saturate(.8)}
+  .mf-volta{
+    display:inline-flex;align-items:center;gap:4px;align-self:flex-start;flex:0 0 auto;
+    margin:-4px 0 6px -2px;padding:5px 12px 5px 8px;border-radius:999px;
+    font:800 13px/1 var(--letra-hud, var(--fonte));color:var(--moch-txt);
+    background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1px var(--moch-linha);cursor:pointer;
+  }
+  .mf-volta span{font-size:18px;line-height:12px;margin-top:-2px}
+  .mf-volta:focus-visible{outline:2px solid var(--moch-titulo, #fff);outline-offset:2px}
   .moch-cab{gap:10px;padding:0 46px 12px 0}
   .moch-bolsa{width:52px;height:52px}
   .moch-bolsa img{width:45px;height:45px}
@@ -4662,6 +4733,9 @@ h3.sec-ir{--sec:#5aa7ff}
     background:linear-gradient(180deg, transparent, var(--moch-forro) 34%);
   }
   .mf-btn{flex:1 1 0;min-height:44px;font-size:15.5px;padding:6px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .moch-ficha{transition:none !important}
 }
 @media (prefers-reduced-motion:reduce){
   .mf-pedestal .item-icone{animation:none}

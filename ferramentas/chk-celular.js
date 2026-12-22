@@ -148,6 +148,9 @@ const SUSPEITO = [
     });
     await tentar('lugar', () => Exploracao.tela());
     await tentar('mapa', () => Exploracao.mapa());
+    /* no celular o toque num ponto aproxima o mapa em 2× em volta dele */
+    await page.locator('#modal .mp-no[data-id="saffron"]').first().click().catch(() => {});
+    await medir('mapa-zoom');
     await tentar('mochila', () => { UI.fecharModal(true); UI.modalItens(); });
     await page.locator('#modal [data-item]').first().click().catch(() => {});
     await medir('mochila-item');

@@ -605,9 +605,21 @@ body.com-cenario .topo{
 .mf-efeito, .mf-golpe, .mf-uso{border-radius:13px}
 @media (max-width:760px){
   .modal.mochila.mochila-cheia{border-radius:22px;padding:12px 12px 14px}
+  /* o bolso do celular: o acabamento de cima (padding de 11 e letra de
+     15) passava por cima do de estilo.css, e o nome saía cortado */
+  .moch-bolso{padding:6px 2px 5px;border-radius:12px;font-size:12px}
   .moch-bolsa{width:56px;height:56px;border-radius:17px}
   .moch-nome{font-size:21px}
   .mf-pedestal{width:96px;height:96px}
+}
+/* no celular estreito os cinco nomes não cabem ("Ite…", "Re…", e Itens
+   e Itens-chave iguais): só o bolso aberto diz o nome, e ele cresce pra
+   caber; os outros mostram o desenho (o nome fica pro leitor de tela) */
+@media (max-width:480px){
+  .moch-nome{font-size:17.5px}
+  .moch-bolso:not(.sel) .moch-bolso-nome{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .moch-bolso.sel{flex-grow:2.4}
+  .moch-bolso .bolso-icone{width:32px;height:32px}
 }
 
 /* ============================================================

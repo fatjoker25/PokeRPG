@@ -94,7 +94,7 @@ const Exploracao = {
 
     UI.add(`<div class="painel">
       <div class="cap-cabecalho">
-        <div class="num">${UI.esc(Relogio.cabecalho())}</div>
+        <div class="num" data-relogio="placa">${UI.esc(Relogio.cabecalho())}</div>
         <div class="tit">${UI.esc(L.nome)}</div>
         <div class="loc">${UI.esc(L.tipo === 'cidade' ? (L.porte||'cidade') : (L.tipo==='rota'?'rota':'lugar'))}${
           L.tipo !== 'cidade' && L.nivel ? ' · posto ' + UI.esc(nomePosto(L.nivel)) : ''}</div>
@@ -388,10 +388,13 @@ const Exploracao = {
       <div class="mapa-topo"><b>${nomeReg}</b><span>${origem === 'mochila' || origem === 'missoes'
         ? `você está ${UI.esc(emLocal(aqui))}` : `Centro Pokémon de ${UI.esc(L.nome)}`}</span></div>
       ${abas}
-      <svg viewBox="0 0 284 226" role="img" aria-label="Mapa de ${nomeReg}">
-        ${reg === 'sevii' ? this.terrenoSevii() + this.saidaPraKanto() : this.terrenoKanto() + this.saidaPrasIlhas()}
-        ${linhas.join('')}${pontos.join('')}
-      </svg>
+      <div class="mapa-palco">
+        <div class="mapa-rolo"><svg viewBox="0 0 284 226" role="img" aria-label="Mapa de ${nomeReg}">
+          ${reg === 'sevii' ? this.terrenoSevii() + this.saidaPraKanto() : this.terrenoKanto() + this.saidaPrasIlhas()}
+          ${linhas.join('')}${pontos.join('')}
+        </svg></div>
+        <button class="mapa-zoom" onclick="Exploracao.mapaZoom()" aria-pressed="false">${svgIcone('aproximar')}<span>Aproximar</span></button>
+      </div>
       <div class="mapa-legenda">
         <span><i class="lg cidade"></i>cidade</span><span><i class="lg rota"></i>rota</span>
         <span><i class="lg especial"></i>lugar à parte</span><span><i class="lg nao-pisado"></i>onde você nunca foi</span>
@@ -401,9 +404,41 @@ const Exploracao = {
     this.mapaInfo(foco && mostra(foco) ? foco : this.regiaoNoMapa(aqui) === reg ? aqui : (reg === 'sevii' ? 'ilha_um' : 'vermilion'));
   },
 
+  /* No celular o mapa inteiro cabe em 280 px, e o nome de cada lugar
+     sai com uns 6 px: tocar num ponto aproxima o mapa em 2× em volta
+     dele, e a lupa volta a mostrar tudo (ou aproxima no ponto marcado).
+     No computador não tem lupa (o CSS esconde) e o toque só escolhe. */
+  mapaEstreito(){ return typeof matchMedia === 'function' && matchMedia('(max-width:560px)').matches; },
+  mapaZoom(ligar, id){
+    const palco = document.querySelector('.mapa-kanto .mapa-palco');
+    if (!palco) return;
+    const on = typeof ligar === 'boolean' ? ligar : !palco.classList.contains('zoom');
+    palco.classList.toggle('zoom', on);
+    const bt = palco.querySelector('.mapa-zoom');
+    if (bt){
+      bt.setAttribute('aria-pressed', String(on));
+      bt.innerHTML = `${svgIcone(on ? 'afastar' : 'aproximar')}<span>${on ? 'Ver tudo' : 'Aproximar'}</span>`;
+    }
+    const rolo = palco.querySelector('.mapa-rolo');
+    if (!rolo) return;
+    if (!on){ rolo.scrollTo({left:0, top:0}); return; }
+    /* centra no ponto: o tocado, o marcado ou onde você está */
+    const marcado = palco.querySelector('.mp-no.sel');
+    const alvo = id || (marcado && marcado.dataset.id) || Estado.dados.local;
+    const g = palco.querySelector(`.mp-no[data-id="${alvo}"]`);
+    if (!g) return;
+    const r = g.getBoundingClientRect(), c = rolo.getBoundingClientRect();
+    rolo.scrollTo({left:rolo.scrollLeft + r.left + r.width / 2 - c.left - c.width / 2,
+                   top:rolo.scrollTop + r.top + r.height / 2 - c.top - c.height / 2});
+  },
+
   /* a ficha do lugar tocado no mapa: o que é, o que liga, se você já
      foi e, quando dá, o botão de ir ou de voar */
   mapaInfo(id, tocou){
+    if (tocou && this.mapaEstreito()){
+      const palco = document.querySelector('.mapa-kanto .mapa-palco');
+      if (palco && !palco.classList.contains('zoom')) this.mapaZoom(true, id);
+    }
     const box = document.getElementById('mapa-info');
     const L = LOCAIS[id];
     if (!box || !L) return;

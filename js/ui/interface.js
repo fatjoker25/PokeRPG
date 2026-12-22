@@ -323,9 +323,12 @@ const UI = {
             <div class="hp-num">${p.hp} / ${p.hpMax} HP</div>`;
   },
 
-  /* o relógio do topo anda sem redesenhar a tela */
+  /* o relógio do topo anda sem redesenhar a tela, e a placa do lugar
+     anda junto: ela ficava na hora em que a tela abriu (07:04 na placa,
+     07:25 no topo) */
   pintarRelogio(){
     document.querySelectorAll('.topo .relogio').forEach(e => { e.textContent = maiuscula(Relogio.texto()); });
+    document.querySelectorAll('[data-relogio="placa"]').forEach(e => { e.textContent = Relogio.cabecalho(); });
   },
 
   /* ---------- barra superior ---------- */
@@ -4949,9 +4952,12 @@ const UI = {
     const atual = (bolsos.find(b => b.id === quer) || bolsos[0]).id;
     this._bolso = atual;
     this._mochLuta = luta;
+    const aberta = document.querySelector('#modal .modal.mochila-cheia');
+    /* no celular a ficha abre por cima da lista quando você toca num
+       item, e a janela que abre de novo começa com a lista inteira */
+    if (!aberta) this._mochFicha = false;
     const html = this.mioloMochila(luta, atual, bolsos);
     const vars = paletaMochila(mochilaAtual().cor);
-    const aberta = document.querySelector('#modal .modal.mochila-cheia');
     if (aberta && aberta.dataset.luta === String(luta)){
       aberta.querySelector('.modal-corpo').innerHTML = html;
       for (const [k, v] of Object.entries(vars)) aberta.style.setProperty(k, v);
@@ -4959,6 +4965,7 @@ const UI = {
     }
     this.modal('', html, false, 'mochila mochila-cheia com-x', vars);
     const m = document.querySelector('#modal .modal.mochila-cheia');
+    if (m) m.querySelector('.moch').classList.toggle('vendo-ficha', !!this._mochFicha);
     if (m){ m.dataset.luta = String(luta); m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Mochila'); }
   },
 
@@ -5039,11 +5046,27 @@ const UI = {
     const vazio = !lista && !aparelhosHTML
       ? `<p class="moch-nada">${todos.length ? 'Nada neste bolso.' : 'A mochila está vazia. Tudo o que você tiver vai ter vindo de alguém ou de algum balcão.'}</p>` : '';
 
-    return `<div class="moch" style="--bolso:${B.cor}">
+    return `<div class="moch${this._mochFicha && sel ? ' vendo-ficha' : ''}" style="--bolso:${B.cor}">
       ${cab}${nav}
       <section class="moch-lista" role="tabpanel" aria-label="${this.esc(B.nome)}" onkeydown="UI.mochilaTecla(event)">${aparelhosHTML}${lista}${vazio}</section>
-      <aside class="moch-ficha" aria-live="polite">${sel ? this.fichaMochila(sel[0], sel[2], luta) : ''}</aside>
+      <aside class="moch-ficha" aria-live="polite">${sel ? this.voltaDaFicha() + this.fichaMochila(sel[0], sel[2], luta) : ''}</aside>
     </div>`;
+  },
+
+  /* no celular, a ficha cobre a lista: esta barra volta pra ela (no
+     computador a ficha mora do lado, e a barra não aparece) */
+  voltaDaFicha(){
+    return `<button class="mf-volta" onclick="UI.mochilaFecharFicha()" aria-label="Voltar pra lista do bolso">
+      <span aria-hidden="true">‹</span> Lista</button>`;
+  },
+
+  mochilaFecharFicha(){
+    this._mochFicha = false;
+    const caixa = document.querySelector('#modal .moch');
+    if (!caixa) return;
+    caixa.classList.remove('vendo-ficha');
+    const sel = caixa.querySelector('.moch-item.sel');
+    if (sel) sel.focus({preventScroll:false});
   },
 
   /* uma linha da lista: ícone, nome (com o desgaste, se gasta) e quantas */
@@ -5168,8 +5191,10 @@ const UI = {
     caixa.querySelectorAll('.moch-item.sel').forEach(b => { b.classList.remove('sel'); b.setAttribute('aria-pressed', 'false'); });
     btn.classList.add('sel'); btn.setAttribute('aria-pressed', 'true');
     const ficha = caixa.querySelector('.moch-ficha');
-    ficha.innerHTML = this.fichaMochila(n, quebrado, this._mochLuta);
+    ficha.innerHTML = this.voltaDaFicha() + this.fichaMochila(n, quebrado, this._mochLuta);
     ficha.scrollTop = 0;
+    this._mochFicha = true;
+    caixa.classList.add('vendo-ficha');
   },
 
   /* setas sobem e descem na lista; Enter faz a primeira coisa da ficha */
