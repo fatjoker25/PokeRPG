@@ -210,6 +210,25 @@ const SUSPEITO = [
       UI.telaTorneio();
     });
     await tentar('torneio-volta', () => { Jogo.torneioAtual = null; Estado.dados.local = 'celadon'; Exploracao.tela(); });
+    /* o Torneio das Ilhas (sevii-torneio.js): a folha dos oito, o
+       chaveamento com o seu time e o banco, e a troca de um do banco */
+    await tentar('ilhas-folha', () => {
+      const d = Estado.dados;
+      Object.assign(d.flags, {campeao_de_kanto:true, sv_passagem:true, sv_chegou:true});
+      d.depoisDoFim = d.depoisDoFim || {final:'teste', s:'livre', fecha:{}, desde:d.relogio.dia};
+      d.capitulosFechados = (d.capitulosFechados || []).concat(SEVII_CAPS);
+      Sevii.reg(d).fimDoArco = d.relogio.dia;
+      d.local = 'ilha_sete'; Mundo.marcarVisitado('ilha_sete');
+      while (Calendario.hoje().semanaIdx !== DIA_DA_COPA) d.relogio.dia++;
+      d.relogio.hora = 9; d.jogador.dinheiro = Math.max(d.jogador.dinheiro, 20000);
+      CopaSevii.iniciar();
+    });
+    await tentar('ilhas-chave', () => CopaSevii.confirmarInscricao());
+    await tentar('ilhas-troca', () => { const c = Jogo.copaAtual; CopaSevii.trocar(); CopaSevii.escolherTroca('entra', c.reservas[0]); CopaSevii.escolherTroca('sai', c.time[0]); });
+    await tentar('ilhas-volta', () => { CopaSevii.confirmarTroca(); CopaSevii.desistir(); Estado.dados.local = 'celadon'; Exploracao.tela(); });
+    /* a aba de títulos do Cartão de Treinador (titulos.js) */
+    await tentar('cartao-titulos', () => { Estado.dados.copasVencidas = 1; Object.assign(Estado.dados.flags, {tem_cartao:true, tem_pokedex:true}); UI.modalCartao('titulos'); });
+    await tentar('cartao-titulos-volta', () => UI.fecharModal(true));
     /* a Patrulha na estrada (patrulha.js): a parada com a ordem de
        detenção, com o Zapdos visto na Pokébola, e a custódia */
     await tentar('patrulha', () => {

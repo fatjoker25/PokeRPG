@@ -1810,7 +1810,7 @@ const UI = {
     if (/confia mais em você|te olha diferente/.test(t)) return svgIcone('doar');
     const POR_TIPO = {intuicao:'lua', item:'itens', rep:'liga', cura:'cura', dano:'alerta', perigo:'alerta', gameover:'alerta',
       morte:'luto', pokemon:'bola', insignia:'ginasio', mundo:'mundo', liga:'liga', lei:'patrulha', natureza:'olho',
-      pokedex:'pokedex', evolucao:'brilho', rival:'lutar', nav:'telefone', tarefa:'exclama'};
+      pokedex:'pokedex', evolucao:'brilho', rival:'lutar', nav:'telefone', tarefa:'exclama', titulo:'cartao'};
     return svgIcone(POR_TIPO[a.tipo] || 'info');
   },
 
@@ -3983,10 +3983,11 @@ const UI = {
   },
 
   /* os três botões de quem está no meio do chaveamento */
-  acoesDoChaveamento(nome, lutar, curar, desistir, rotDesistir){
+  acoesDoChaveamento(nome, lutar, curar, desistir, rotDesistir, extra){
     return `<div id="escolhas" class="escolhas">
         <button class="escolha luta com-icone" onclick="${lutar}">${svgIcone('lutar')}<span class="esc-rot">Entrar na arena — ${this.esc(nome)}</span></button>
         <button class="escolha menu com-icone" style="--ac:#43b581" onclick="${curar}">${svgIcone('cura', '', '--ac:#43b581')}<span class="esc-rot">Usar os vinte minutos para curar o time</span></button>
+        ${extra || ''}
         <button class="escolha utilitaria com-icone" onclick="${desistir}">${svgIcone('bandeira')}<span class="esc-rot">${this.esc(rotDesistir)}</span></button>
       </div>`;
   },
@@ -4079,9 +4080,10 @@ const UI = {
         </div>
         <div class="chave-premio"><span class="chave-din">${svgIcone('moeda')}${fmtDin(pr.dinheiro)} ₽</span>${itens}</div>
       </div>
+      ${o.extra || ''}
       ${this.chaveDoTorneio(t)}
       <div class="tv-escada${t.qual === 'conferencia' ? ' conf' : t.qual === 'sevii' ? ' ilhas' : ''}" aria-label="Prêmio de cada rodada">${escada}</div>
-      ${this.acoesDoChaveamento(adv.nome, o.lutar, o.curar, o.desistir, o.rotDesistir)}
+      ${this.acoesDoChaveamento(adv.nome, o.lutar, o.curar, o.desistir, o.rotDesistir, o.acaoExtra)}
     </div>`);
     this.rolarTopo();
   },
@@ -5751,9 +5753,40 @@ const UI = {
     this.modalCartao();
   },
 
-  modalCartao(){
+  /* duas abas: o cartão e os títulos (titulos.js), que escolhem o que
+     vai escrito embaixo do nome */
+  abasDoCartao(atual){
+    return `<nav class="cartao-abas" role="tablist" aria-label="Cartão de Treinador">${[['cartao', 'Cartão'], ['titulos', 'Títulos']].map(([k, n]) =>
+      `<button class="cartao-aba${k === atual ? ' sel' : ''}" role="tab" aria-selected="${k === atual}" onclick="UI.modalCartao('${k}')">${n}</button>`).join('')}</nav>`;
+  },
+  modalCartaoTitulos(){
+    const d = Estado.dados, j = d.jogador;
+    const agora = Titulos.idAtual(d);
+    const lista = TITULOS.map(t => {
+      if (!Titulos.vale(t, d)) return `<li class="titulo-linha bloqueado"><span class="titulo-selo" aria-hidden="true">${svgIcone('trancado')}</span>
+        <span class="titulo-txt"><b>???</b><small>Um título que você ainda não tem.</small></span></li>`;
+      const sel = t.id === agora;
+      return `<li class="titulo-linha${sel ? ' sel' : ''}"><span class="titulo-selo" aria-hidden="true">${svgIcone(sel ? 'cartao' : 'brilho')}</span>
+        <span class="titulo-txt"><b>${this.esc(Titulos.nome(t, d))}</b><small>${this.esc(Titulos.como(t, d))}</small></span>
+        ${sel ? '<span class="titulo-no-cartao">No cartão</span>'
+              : `<button class="btn mini" onclick="Titulos.escolher('${t.id}')">Usar no cartão</button>`}</li>`;
+    }).join('');
+    const n = Titulos.ganhos(d).length;
+    this.modal('', this.abasMochila('cartao') + this.abasDoCartao('titulos') + `
+      <div class="cartao-topo">
+        <span class="cartao-sigla">TÍTULOS</span>
+        <span class="cartao-id">${n} de ${TITULOS.length}</span>
+      </div>
+      <div class="cartao-titulos">
+        <div class="cartao-sub">Embaixo do nome: ${this.esc(Titulos.atual(d))}</div>
+        <ul class="titulos-lista">${lista}</ul>
+      </div>
+    `, false, 'cartao', varsCartao(j.corCartao));
+  },
+  modalCartao(aba){
     const d = Estado.dados;
     if (!d.flags.tem_cartao || !d.flags.tem_pokedex) return this.modalFicha();
+    if (aba === 'titulos' && typeof Titulos !== 'undefined') return this.modalCartaoTitulos();
     const j = d.jogador;
     const c = Estado.contagemDex();
     const nivel = Estado.nivelRep();
@@ -5782,7 +5815,7 @@ const UI = {
 
     const nInsig = d.insignias.filter(i => i !== 'Título de Campeão' && i !== 'Campeão de Kanto').length;
 
-    this.modal('', this.abasMochila('cartao') + `
+    this.modal('', this.abasMochila('cartao') + (typeof Titulos !== 'undefined' ? this.abasDoCartao('cartao') : '') + `
       <div class="cartao-topo">
         <span class="cartao-sigla">REGISTRO DE TREINADOR</span>
         <span class="cartao-id">Nº ${id}</span>
@@ -5795,7 +5828,7 @@ const UI = {
         </div>
         <div class="cartao-dados">
           <div class="cartao-nome">${this.esc(j.nome)}</div>
-          <div class="cartao-titulo">${this.esc(j.cargo || (campeao ? '{Campeão|Campeã} de Kanto' : '{Treinador registrado|Treinadora registrada}'))}</div>
+          <div class="cartao-titulo">${this.esc(typeof Titulos !== 'undefined' ? Titulos.atual(d) : (j.cargo || (campeao ? '{Campeão|Campeã} de Kanto' : '{Treinador registrado|Treinadora registrada}')))}</div>
           <div class="cartao-linha"><span class="k">Idade</span><span class="v">${idadeJogador()} anos</span></div>
           <div class="cartao-linha"><span class="k">Cidade natal</span><span class="v">${this.esc(j.cidade)}</span></div>
           <div class="cartao-linha"><span class="k">Na estrada há</span><span class="v">${d.relogio.dia} ${d.relogio.dia === 1 ? 'dia' : 'dias'}</span></div>
@@ -5815,7 +5848,7 @@ const UI = {
       </div>
 
       <div class="cartao-insignias">
-        <div class="cartao-sub">Insígnias — ${nInsig} de 8${campeao ? ' · Campeão de Kanto' : ''}</div>
+        <div class="cartao-sub">Insígnias — ${nInsig} de 8${campeao ? this.esc(' · {Campeão|Campeã} de Kanto') : ''}</div>
         <div class="grade-insignias">${insignias}</div>
       </div>
 
@@ -6211,6 +6244,7 @@ const UI = {
       ${L('Gostos', `até ${GOSTOS_MAX} coisas de que você gosta e ${DESGOSTOS_MAX} de que não gosta, entre lugares, tipos de Pokémon e uma espécie · a mesma coisa não fica nas duas listas · o que cada uma faz está em Objetivo e gostos`)}
       ${L('Aparência', 'a foto do cartão, entre as do seu gênero · na Customização, uma aba por parte (cabelo, olhos, pele, camisa, calça, sapatos e detalhes), cada uma com a cor Padrão, a do desenho, e as outras · o desenho é sempre o mesmo, só a cor muda, e só na foto escolhida · parte que a foto não mostra (olho atrás dos óculos, pé descalço) não tem cor · a mochila que a foto carrega (a da mochileira, a do viajante) sai na cor da bolsa que você carrega · tudo menos a pele vira a descrição que os outros fazem de você quando precisam, peça por peça, com a bolsa que você carrega no fim (a da inscrição até comprar outra) · sem foto, a descrição fica vaga · nada disso mexe em regra')}
       ${L('Mochila e cartão', 'a cor da mochila na tela, na foto e na sua descrição, até você comprar outra bolsa: aí vale a que você carrega · a cor do Cartão de Treinador · a foto vai no cartão e na Ficha · nada disso mexe em regra')}
+      ${typeof TITULOS !== 'undefined' ? L('Títulos', `o que vai escrito embaixo do seu nome no Cartão de Treinador, escolhido na aba Títulos dele · ${TITULOS.length} títulos, e cada um vem do que você fez: o registro, o posto que você ocupa, a Liga, o Torneio Aberto, a Conferência e o Torneio das Ilhas · sem escolha, vai o posto, o Campeão de Kanto ou o registro · nada disso mexe em regra`) : ''}
       ${L('Gênero', 'o texto inteiro concorda com ele — narração, tratamento, cargo e título')}
       ${L('Quem fica em casa', 'a voz que te acorda e o primeiro número do PokéNav · o parentesco decide como a história fala dessa pessoa · o que ficar em branco é sorteado combinando nome e parentesco')}
       ${L('Inicial clássico', 'nasceu em Pallet: o Professor entrega na rua, na manhã da saída · fora de Pallet: a perua do laboratório, uma vez por mês')}
@@ -7004,12 +7038,13 @@ const UI = {
       <div class="linha"><span class="k">O mato</span><span class="v">Kanto e Johto misturados · os Pokémon de Johto que andam soltos vivem só aqui · nível de 60 a 68, pelo lugar</span></div>
       <div class="linha"><span class="k">A lei</span><span class="v">a Patrulha de Kanto não atravessa o mar: nas ilhas ninguém te para por ordem de Kanto · quem cuida das ilhas é a Guarda, um sargento só</span></div>
       <div class="linha"><span class="k">As lutas da história</span><span class="v">o nível acompanha a média dos seus três mais fortes, nunca abaixo de 58 · quem é de gangue vem um pouco abaixo dela · o que a gangue levou e não voltou fica fora do time do dono no torneio</span></div>
-      <div class="linha"><span class="k">Torneio das Ilhas</span><span class="v">a mesma chave de dezesseis do Torneio Aberto: oitavas, quartas, semifinal e final · gente de Johto, de Hoenn e das ilhas, cada um com o time dele · na história, a primeira chave é sem inscrição · depois do arco, todo domingo, com a hora da arena (inscrição de manhã até as seis, chaveamento à uma), por ${fmtDin(INSCRICAO_COPA)} ₽</span></div>
-      <div class="linha"><span class="k">Nível do torneio</span><span class="v">a média dos seus três mais fortes, ${SUBIDA_COPA.map((x, i) => `${x > 0 ? x + ' acima' : x === 0 ? 'no mesmo nível' : -x + ' abaixo'} ${['nas oitavas', 'nas quartas', 'na semifinal', 'na final'][i]}`).join(', ')}, nunca abaixo de ${PISO_COPA.join(', ')} · o time de cada um é o da ficha dele, os mais fortes: ${TAM_COPA.map((x, i) => `${x} ${['nas oitavas', 'nas quartas', 'na semifinal', 'na final'][i]}`).join(', ')} · golpe de TM e item no ás · erra a escolha do golpe ${ERRO_IA_COPA.map((x, i) => `${x}% ${['nas oitavas', 'nas quartas', 'na semifinal', 'na final'][i]}`).join(', ')} e gasta Vontade com a chance cheia</span></div>
+      <div class="linha"><span class="k">Torneio das Ilhas</span><span class="v">a mesma chave de dezesseis do Torneio Aberto, sorteada na inscrição: oitavas, quartas, semifinal e final · gente de Johto, de Hoenn e das ilhas, cada um com o time dele · na história, a primeira chave é sem inscrição · depois do arco, todo domingo, com a hora da arena (inscrição de manhã até as seis, chaveamento à uma), por ${fmtDin(INSCRICAO_COPA)} ₽</span></div>
+      <div class="linha"><span class="k">A folha de inscrição</span><span class="v">até ${INSCRITOS_NA_COPA} Pokémon, do cinto e do PC · os ${TIME_NA_COPA} primeiros lutam e os outros ficam no banco · toda luta é ${TIME_NA_COPA} contra ${TIME_NA_COPA} · antes de cada luta, um do banco pode entrar no lugar de um dos ${TIME_NA_COPA} (uma troca por luta, que se desfaz até você entrar na arena) · os vinte minutos de cura entre uma luta e outra curam a folha inteira · no fim da tarde, cada um volta pro lugar de onde saiu, no cinto ou no PC</span></div>
+      <div class="linha"><span class="k">Nível do torneio</span><span class="v">acompanha o seu Pokémon mais forte da folha: o ás deles vem ${SUBIDA_COPA.map((x, i) => `${x > 0 ? x + ' acima' : x === 0 ? 'no mesmo nível' : -x + ' abaixo'} ${['nas oitavas', 'nas quartas', 'na semifinal', 'na final'][i]}`).join(', ')}, com o acerto de cada um (até 8 pra cima ou pra baixo), e o resto do time um pouco abaixo do ás · o time de cada um é a ficha inteira · erra a escolha do golpe ${ERRO_IA_COPA.map((x, i) => `${x}% ${['nas oitavas', 'nas quartas', 'na semifinal', 'na final'][i]}`).join(', ')} · a final é com tudo: só nela eles seguram o item da ficha e gastam Vontade com a chance cheia</span></div>
       <div class="linha"><span class="k">Prêmio do torneio</span><span class="v">${PREMIO_COPA.map(r => fmtDin(r.dinheiro)).join(', ')} ₽, com itens · perdendo, 20% do prêmio da rodada · a reputação da semifinal e da final vem só na primeira vez · o primeiro título vem com o Troféu das Ilhas, e a primeira final, com o que mais as ilhas tiverem pra te dar</span></div>
       <div class="linha"><span class="k">Depois do arco</span><span class="v">quem veio de Johto e de Hoenn fica ${porExtenso(ESTADIA_DO_ELENCO)} dias depois da final, e na pousada da arena cada um senta com você uma vez por dia e conta mais a cada noite, em três conversas · a sua rival das ilhas, se você tiver uma, fica no cais da Ilha Um, uma vez por semana</span></div>
       <div class="linha"><span class="k">Quem vai embora</span><span class="v">no fim dessa semana o S.S. Anne passa na Ilha Um e leva quem veio de longe · quem te conhece e não tem nada contra você deixa o número no PokéNav, no cais ou, se você não foi, num envelope no balcão da pousada · quem nunca falou com você embarca sem saber quem você é · o que cada um sabe de você vai junto</span></div>
-      <div class="linha"><span class="k">O domingo depois</span><span class="v">com o elenco fora, a chave é de quem atravessa de Kanto na balsa, do Magnus e da sua rival das ilhas, se ela estiver livre · quem vem de Kanto traz o time dele, não uma ficha montada, e por isso leva um Pokémon a mais por rodada (até seis; quem tem time que pesa mais leva menos, e quem cai fácil, mais) · o nível, o erro e o prêmio são os mesmos</span></div>
+      <div class="linha"><span class="k">O domingo depois</span><span class="v">com o elenco fora, a chave é de quem atravessa de Kanto na balsa, do Magnus e da sua rival das ilhas, se ela estiver livre · quem vem de Kanto traz o time dele, não uma ficha montada, e por isso o ás vem ${AJUSTE_VIAJANTE} níveis acima da conta de cada rodada · a folha, o erro e o prêmio são os mesmos</span></div>
 
       <h3>O que o crachá muda na história</h3>
       <div class="linha"><span class="k">Opção que só existe com posto</span><span class="v">cais de Vermilion · recepção da Silph · cerca de Fuchsia</span></div>

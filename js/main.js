@@ -94,6 +94,9 @@ const Jogo = {
   set copaAtual(c){
     const d = Estado.dados;
     if (!d) return;
+    /* a chave saiu do save (fim da tarde, desistência, chave largada):
+       quem estava no cinto e no PC antes da inscrição volta pro lugar */
+    if (!c && d.copaAberta && typeof CopaSevii !== 'undefined') CopaSevii.devolver(d, d.copaAberta);
     if (c) d.copaAberta = c; else delete d.copaAberta;
   },
   depoisDaEstrada: null,
@@ -242,8 +245,7 @@ const Jogo = {
     /* a Copa das Ilhas tem tela própria: a cena entrega a vez pra chave,
        e a chave devolve pra cena quando a tarde acaba (sevii-torneio.js) */
     if (e.copa && typeof CopaSevii !== 'undefined'){
-      Historia.marcarEscolha(Estado.dados.cena, i);
-      return CopaSevii.daHistoria(e.copa);
+      return CopaSevii.daHistoria(e.copa, null, {cena:Estado.dados.cena, i});
     }
 
     /* a opção conta como feita, e o efeito dela também só vale uma vez */
@@ -1636,6 +1638,7 @@ const Jogo = {
       this.torneioAtual = null;
       sairDaArena();
       Estado.dados.torneiosVencidos = (Estado.dados.torneiosVencidos||0) + 1;
+      if (Estado.dados.torneiosVencidos === 1 && typeof Titulos !== 'undefined') avisos.push(Titulos.aviso('aberto'));
       Estado.marcar('venceu_torneio');
       Estado.registrar(`Venceu o Torneio Aberto (${Estado.dados.torneiosVencidos}ª vez).`);
       Estado.salvar('auto');

@@ -209,7 +209,7 @@ const raiz = path.resolve(__dirname, '..');
       add('Ilhas (história)', 8, 38, d => {
         d.flags.campeao_de_kanto = true; d.depoisDoFim = d.depoisDoFim || {final:'teste'}; d.flags.sv_rec_etta = true;
         Mundo.viajar('ilha_sete');
-        CopaSevii.daHistoria({vitoria:'c38_campeao', derrota:'c38_caiu'});
+        CopaSevii.daHistoria({vitoria:'c38_campeao', derrota:'c38_caiu'}, CopaSevii.preSelecao());
         CopaSevii.lutar(); });
     }
     /* barreiras */

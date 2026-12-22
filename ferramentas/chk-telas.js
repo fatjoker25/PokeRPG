@@ -505,6 +505,35 @@ const SUSPEITO = [
   for (const [r, f] of [['cartão', 'modalCartao'], ['ficha', 'modalFicha'], ['diário', 'modalDiario'], ['rota', 'modalRota'],
     ['finais', 'modalFinais'], ['credenciais', 'modalCredenciais'], ['pc', 'modalPC'], ['ajustes', 'modalAjustes'], ['regras', 'modalRegras']])
     await tentar(r, x => UI[x](), f);
+  /* os títulos do cartão (titulos.js): a aba lista o que você tem, o que
+     falta fica fechado, e o escolhido vai pro cartão; a escolha que deixou
+     de valer cai no de sempre */
+  await tentar('cartão/títulos', () => {
+    const d = Estado.dados;
+    /* o teste mexe no save que os outros usam: guarda e devolve no fim */
+    const antes = {flags:Object.assign({}, d.flags), copas:d.copasVencidas, titulo:d.jogador.titulo};
+    try {
+    Object.assign(d.flags, {tem_pokedex:true, tem_cartao:true, campeao_de_kanto:true});
+    d.copasVencidas = 1; d.jogador.titulo = null;
+    UI.modalCartao('titulos');
+    const t = document.querySelector('#modal .cartao-titulos');
+    if (!t) throw new Error('a aba Títulos não abre');
+    if (!/Campe(ão|ã) das Ilhas/.test(t.innerText)) throw new Error('o título das ilhas não aparece na aba');
+    if (!t.querySelector('.titulo-linha.bloqueado')) throw new Error('o título que falta não aparece fechado');
+    if (/Torneio Aberto|Conferência/.test(t.innerText)) throw new Error('a aba mostra o nome de um título que você não tem');
+    Titulos.escolher('ilhas');
+    if (d.jogador.titulo !== 'ilhas') throw new Error('escolher o título não guardou a escolha');
+    UI.modalCartao();
+    if (!/Campe(ão|ã) das Ilhas/i.test((document.querySelector('#modal .cartao-titulo') || {}).innerText || '')) throw new Error('o cartão não mostra o título escolhido');
+    d.jogador.titulo = 'conferencia';
+    if (Titulos.idAtual(d) === 'conferencia') throw new Error('o cartão mostra um título que você não tem');
+    UI.modalCartao('titulos');
+    } finally {
+      d.flags = antes.flags; d.jogador.titulo = antes.titulo;
+      if (antes.copas == null) delete d.copasVencidas; else d.copasVencidas = antes.copas;
+      UI.fecharModal && UI.fecharModal(true);
+    }
+  });
   /* o PC com cada um selecionado (do cinto e da caixa), e a ficha
      aberta de lá, que volta pro PC */
   for (const u of uids) await tentar('pc/' + u, x => UI.modalPC(x), u);
@@ -2593,10 +2622,72 @@ const SUSPEITO = [
     Estado.dados.relogio.hora = 9; Estado.j.dinheiro = 50000;
     if (CopaSevii.fechada()) throw new Error('a arena não abre no domingo de manhã: ' + CopaSevii.fechada());
     Exploracao.fazer('sevii_arena'); CopaSevii.iniciar();
-    if (!Jogo.copaAtual) throw new Error('a inscrição não abriu a chave');
+    if (Jogo.copaAtual) throw new Error('a inscrição abriu a chave sem a folha');
+    if (!document.querySelector('#copa-lista #copa-inscrever')) throw new Error('a inscrição não mostra a folha dos oito');
+    CopaSevii.confirmarInscricao();
+    if (!Jogo.copaAtual) throw new Error('a folha entregue não abriu a chave');
     if (Jogo.copaAtual.inscritos.length !== VAGAS_TORNEIO) throw new Error('a chave das ilhas não tem dezesseis vagas');
     CopaSevii.desistir();
     if (Jogo.copaAtual || Estado.dados.copaAberta) throw new Error('desistiu e a chave ficou no save');
+  });
+  /* a folha dos oito: seis na arena e dois no banco, uma troca por luta,
+     a cura da folha inteira, o nível pelo mais forte dela e, no fim, cada
+     um de volta pro lugar */
+  await restaurar();
+  await tentar('ilhas/a folha dos oito', () => {
+    nasIlhas(6, 'ilha_sete');
+    const d = Estado.dados;
+    while (Calendario.hoje().semanaIdx !== DIA_DA_COPA) d.relogio.dia++;
+    d.relogio.hora = 9; Estado.j.dinheiro = 50000;
+    while ((d.pc || []).length < 3) d.pc.push(criarPokemon(25, 30 + d.pc.length));
+    const antes = {cinto:d.time.map(p => p.uid), pc:d.pc.map(p => p.uid)};
+    CopaSevii.iniciar();
+    const sug = CopaSevii._montar.sel.slice();
+    if (sug.length !== INSCRITOS_NA_COPA) throw new Error(`a folha sugere ${sug.length}, e cabem ${INSCRITOS_NA_COPA}`);
+    if (sug.slice(0, d.time.length).join() !== antes.cinto.slice(0, TIME_NA_COPA).join()) throw new Error('a folha não começa pelo cinto');
+    /* tirar e pôr de volta: o último vai pro fim da fila */
+    const u = sug[1]; CopaSevii.alternarInscrito(u);
+    if (CopaSevii._montar.sel.includes(u)) throw new Error('o toque não tirou da folha');
+    CopaSevii.alternarInscrito(u);
+    if (CopaSevii._montar.sel[CopaSevii._montar.sel.length - 1] !== u) throw new Error('quem volta pra folha não vai pro fim');
+    /* o mais forte da folha manda no nível, mesmo no banco */
+    const forte = d.pc.find(p => CopaSevii._montar.sel.slice(TIME_NA_COPA).includes(p.uid)) || d.pc[0];
+    forte.nivel = 95;
+    CopaSevii.confirmarInscricao();
+    const c = Jogo.copaAtual;
+    if (!c || c.time.length !== TIME_NA_COPA || c.reservas.length !== INSCRITOS_NA_COPA - TIME_NA_COPA) throw new Error('a chave não guardou os seis e o banco');
+    if (d.time.map(p => p.uid).join() !== c.time.join()) throw new Error('o cinto não é o dos seis da folha');
+    if (!c.reservas.every(r => d.pc.some(p => p.uid === r))) throw new Error('o banco não espera no PC');
+    if (forteDaCopa() !== 95) throw new Error(`o nível olha ${forteDaCopa()}, e o mais forte da folha é 95`);
+    if (c.adv.time.length !== TIME_NA_COPA && !Sevii.semDoDono(c.adv.id).length) throw new Error(`quem está do outro lado traz ${c.adv.time.length}, e a luta é seis contra seis`);
+    CopaSevii.tela();
+    if (!document.querySelector('#app .copa-time')) throw new Error('o chaveamento não mostra o seu time e o banco');
+    /* a troca: um do banco entra no lugar de um dos seis, uma vez */
+    CopaSevii.trocar();
+    if (!document.querySelector('#copa-troca')) throw new Error('a troca não abre');
+    const entra = c.reservas[0], sai = c.time[2];
+    CopaSevii.escolherTroca('entra', entra); CopaSevii.escolherTroca('sai', sai);
+    if (document.querySelector('#copa-trocar').disabled) throw new Error('com quem entra e quem sai escolhidos, a troca continua apagada');
+    CopaSevii.confirmarTroca();
+    if (c.time[2] !== entra || !c.reservas.includes(sai)) throw new Error('a troca não trocou');
+    if (d.time.map(p => p.uid).join() !== c.time.join()) throw new Error('o cinto não acompanhou a troca');
+    if (CopaSevii.podeTrocar(c)) throw new Error('deu pra trocar duas vezes na mesma luta');
+    CopaSevii.desfazerTroca();
+    if (c.time[2] !== sai || c.troca) throw new Error('a troca não se desfez');
+    CopaSevii.trocar(); CopaSevii.escolherTroca('entra', entra); CopaSevii.escolherTroca('sai', sai); CopaSevii.confirmarTroca();
+    if (c.time[2] !== entra) throw new Error('depois de desfazer, a troca não voltou a valer');
+    /* a cura da folha inteira: o banco também */
+    const reserva = d.pc.find(p => p.uid === c.reservas[0]);
+    reserva.hp = 1; CopaSevii.curar();
+    if (reserva.hp !== reserva.hpMax) throw new Error('os vinte minutos não curaram o banco');
+    /* ganhou a rodada: na próxima, uma troca de novo */
+    Jogo.veteranoAtual = {id:c.adv.id, tipo:'copa'};
+    CopaSevii.resultado({resultado:'vitoria'});
+    if (!CopaSevii.podeTrocar(Jogo.copaAtual)) throw new Error('na rodada seguinte a troca não voltou');
+    /* o fim da tarde: cada um de volta pro lugar */
+    CopaSevii.desistir();
+    if (d.time.map(p => p.uid).join() !== antes.cinto.join()) throw new Error('o cinto não voltou como era antes da inscrição');
+    if (d.pc.map(p => p.uid).sort().join() !== antes.pc.slice().sort().join()) throw new Error('o PC não voltou como era antes da inscrição');
   });
   for (const rodada of [0, 1, 2, 3]) for (const venceu of [true, false]){
     await restaurar();
@@ -2611,6 +2702,8 @@ const SUSPEITO = [
       if (!v && Jogo.copaAtual) throw new Error('a chave continua aberta depois da derrota');
       if (v && r === 3 && !Estado.dados.flags.sv_campeao_das_ilhas) throw new Error('venceu a final e não virou campeão das ilhas');
       if (v && r === 3 && !Estado.contaItem('Troféu das Ilhas')) throw new Error('o primeiro título não deu o troféu');
+      if (v && r === 3 && !Titulos.ganhos().some(x => x.id === 'ilhas')) throw new Error('venceu a final e o título das ilhas não entrou no cartão');
+      if (v && r === 3 && !/Novo título/.test(document.body.innerText)) throw new Error('o título novo não foi avisado');
       /* o ovo do Florian é de quem chega na final: cai a semifinal, ele desce da arquibancada */
       if (v && r === 2 && !(Estado.dados.ovos || []).some(o => o.dex === 133)) throw new Error('chegou na final e o Florian não deu o ovo da linhagem');
       if (v && r === 3 && (Estado.dados.ovos || []).some(o => o.dex === 133)) throw new Error('o Florian deu o ovo no título, e não na chegada à final');
@@ -2625,7 +2718,13 @@ const SUSPEITO = [
       Historia.iniciarCapitulo(38); Historia.ir('c38_a_arena', true); UI.telaCena(Historia.cenaAtual);
       const i = Historia.cenaAtual.escolhas.findIndex(e => e.copa);
       Jogo.escolher(i);
-      if (!Jogo.copaAtual || !Jogo.copaAtual.historia) throw new Error('a opção da arena não abriu a chave da história');
+      if (Jogo.copaAtual || !document.querySelector('#copa-lista')) throw new Error('a opção da arena não abriu a folha de inscrição');
+      /* voltar da folha devolve pra cena, com a opção ainda lá */
+      CopaSevii.voltarDaFolha();
+      if (!Historia.cenaAtual.escolhas.some((e, j) => e.copa && Historia.disponivel(e, 'c38_a_arena', j))) throw new Error('voltar da folha apagou a opção da arena');
+      Jogo.escolher(i);
+      CopaSevii.confirmarInscricao();
+      if (!Jogo.copaAtual || !Jogo.copaAtual.historia) throw new Error('a folha entregue não abriu a chave da história');
       const t = Jogo.copaAtual;
       if (v){ for (let k = 0; k < 3; k++) fecharRodada(t, k, true); t.rodada = 3; t.adv = adversarioDaVez(t); }
       Jogo.veteranoAtual = {id:t.adv.id, tipo:'copa'};

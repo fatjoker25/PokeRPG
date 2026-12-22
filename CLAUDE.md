@@ -3624,37 +3624,73 @@ a 38; o desenho de cada um do elenco está em `docs/SEVII.md`.
   do fim do cais, que é luta de cena, tem quatro (55% a 73%).
 - **O Torneio das Ilhas** (`sevii-torneio.js`, `CopaSevii`) é a
   terceira competição no motor da chave de dezesseis (`CHAVES.sevii`),
-  com `Jogo.copaAtual` no save (`d.copaAberta`, na `LutaSalva`). Na
-  história, a opção de cena com `copa:{vitoria, derrota}` entrega a vez
-  pra chave (`Jogo.escolher`), e a chave devolve pra cena
+  sorteada na inscrição, com `Jogo.copaAtual` no save (`d.copaAberta`,
+  na `LutaSalva`). Na história, a opção de cena com `copa:{vitoria,
+  derrota}` abre a folha de inscrição (`CopaSevii.daHistoria`, que só
+  marca a opção como feita quando a folha é entregue: voltar da folha
+  devolve pra cena com a opção lá), e a chave devolve pra cena
   (`d.copaVolta`, que o `continuar` também lê). Depois do arco, todo
-  domingo (`DIA_DA_COPA`), com inscrição. O nível é o da Conferência
-  com `PISO_COPA` e `SUBIDA_COPA`; luta pela `Veteranos.iniciarLuta`
-  (`tipo:'copa'`), na quadra. O time de cada rodada são os últimos da
-  ficha (`timeDaFicha`: três nas oitavas e quatro nas outras), então
-  **a ordem do `time` é balanceamento**, e foi medida: `node
-  ferramentas/sim-sevii.js` (o jogador ingênuo, o inicial e o mato das
-  ilhas, nos níveis 60, 66 e 72) dá 76% a 80% nas oitavas, de 45% a 54%
-  nas quartas, de 48% a 51% na semi, de 36% a 51% na final, e 6% a 11%
-  de título; com `--cada` (e `QUEM=`, `SO=cada`), cada um. A final já
-  foi de cinco, e o título saía de 2% a 5%: quem chegava lá quase nunca
-  levava. Com quatro, os dois primeiros de cada ficha não entram na
-  chave, e a ordem mudou onde a final destoava: o Kingdra do Soren
-  passou na frente do Aerodactyl (sem ele, o domador de dragões era a
-  final mais fácil, 77%; hoje, 36%). O jogador ingênuo não gasta o
-  Dream Eater em quem está acordado (o Gengar do mato dava ele pra
-  sempre num Normal, e 43 lutas passavam dos 150 turnos); `LONGAS=1` diz quem estava na arena quando
-  uma luta passa disso. `--historia` (com `SO=historia` e `CENA=`) mede
-  as lutas de cena das ilhas: as gangues ficam entre 98% e 100%, o Jory
-  de 63% a 90%, o Kaspar de 53% a 63%, o Dekker de 43% a 55% (com o
-  Primeape eram cinco, e ele vencia uma vez em quatro) e o quintal do
-  Blue, que é escolha, de 25% a 33%. O nível pesa
-  pouco (o `ajuste` de cada ficha mexe uns pontos), e quem destoava
-  acertou pela ordem: o Ninjask da Etta na rodada de três derrubava as
-  oitavas pra 38%; quando os times viraram variados, o Feraligatr e o
-  Donphan da Saskia na rodada de três derrubavam pra 44%, e o Tropius,
-  o Absol e o Altaria da Skye deixavam ela em 99%. Ficha que muda de
-  time roda ali e o `fichas-sevii.js`.
+  domingo (`DIA_DA_COPA`), com inscrição paga. Luta pela
+  `Veteranos.iniciarLuta` (`tipo:'copa'`), na quadra.
+- **O formato é o dos torneios dos jogos** (foi pedido assim: até oito
+  Pokémon, seis contra seis, um dos dois reservas por luta, e o nível
+  deles pelo seu mais forte). A **folha de inscrição** (`montar`,
+  `listaHTML`, `alternarInscrito`, `confirmarInscricao`) leva até
+  `INSCRITOS_NA_COPA` (8) do cinto e do PC, sugeridos pelo `preSelecao`
+  (o cinto como está e os mais fortes do PC); os `TIME_NA_COPA` (6)
+  primeiros lutam e o resto fica no **banco** (`c.time`, `c.reservas`,
+  `c.inscricao`). `abrirChave` guarda onde cada um estava
+  (`c.emprestimo`), põe os seis no cinto e o resto no PC (`alinhar`,
+  que o `lutar` repete antes de cada luta); quando a chave sai do save,
+  pelo setter do `Jogo.copaAtual` (fim da tarde, desistência, chave
+  largada no recarregar), `CopaSevii.devolver` põe cada um de volta no
+  lugar. A **troca** (`trocar`, `confirmarTroca`, `desfazerTroca`):
+  antes de cada luta, um do banco entra no lugar de um dos seis, uma
+  vez por rodada (`c.troca.rodada`), e até entrar na arena ela se
+  desfaz; o botão mora nas ações do chaveamento, depois da cura
+  (`acaoExtra`, pra primeira tecla continuar sendo a luta), e o "Seu
+  time" fica em cima da chave (`htmlDoTime`, no `extra` do
+  `telaDaChave`). A cura dos vinte minutos cura a folha inteira. O robô
+  entrega a folha como ela vem (`#copa-inscrever`). Quem está do outro
+  lado leva a ficha inteira (seis, menos o que a gangue levou), e o
+  **nível acompanha o seu mais forte** (`forteDaCopa`: o maior nível da
+  folha, o banco incluído; `_inscrevendo` serve o sorteio, que monta a
+  primeira luta antes da chave existir): o ás deles vem `SUBIDA_COPA`
+  (10, 8, 6 e 4 abaixo) com o `ajuste` de cada ficha, que fica entre
+  −8 e 8 pra o nível que aparece não se afastar do seu. A final é com
+  tudo: só nela eles seguram o item da ficha (`ITENS_NA_COPA`) e gastam
+  Vontade com a chance cheia (`VONTADE_IA_COPA`, que o
+  `Veteranos.iniciarLuta` lê em `vontadeIA`), e o erro da IA desce de
+  30% a 10% (`ERRO_IA_COPA`).
+- **Foi medido no `sim-sevii.js`** com três jogadores, nos níveis 60,
+  66 e 72: o ingênuo (o inicial e o mato das ilhas, golpe pelo poder),
+  o da conta (`MODO=conta`, o mesmo time com o golpe pela conta de dano,
+  como o robô) e o preparado (`JOGADOR=forte`: o inicial, Dragonite,
+  Snorlax, Lapras, Gyarados e Alakazam, com três TMs cada). Seis contra
+  seis é outro torneio: com a margem e o erro de antes, nem o preparado
+  passava de 2% de título. Hoje o preparado vai de 70% a 84% nas
+  oitavas, de 56% a 72% nas quartas, de 48% a 67% na semi e de 29% a
+  43% na final (de 6% a 17% de título); o da conta, de 46% a 53%, de
+  38% a 43%, de 32% a 45% e de 16% a 27% (1% a 3%); o ingênuo, de 32% a
+  38%, de 26% a 31%, de 20% a 28% e de 13% a 15% (perto de 0%). O
+  que mexe é a Vontade e o item na final, o erro da IA e a margem, nessa
+  ordem; o nível sozinho pesa pouco. Cada ficha foi acertada pelo
+  `--cada` com o preparado (`SO=cada`, `QUEM=`, `AJ_ELENCO=0` pra medir
+  sem o acerto): o Florian, que no seis contra seis leva o Snorlax de
+  Curse e o Vaporeon de Acid Armor, ficava em 3% na final, e a Petra em
+  83%. Com o acerto, as oitavas vão de 53% a 94% e a final de 14% a
+  56%. O time preparado é um só, então quem é bom contra ele (os
+  fantasmas da Morwen contra quatro golpes Normais) pesa mais ali que
+  num time qualquer: o acerto por pessoa dos viajantes ficou de fora.
+  O jogador simulado não gasta o Dream Eater em quem está acordado (o
+  Gengar do mato dava ele pra sempre num Normal, e 43 lutas passavam
+  dos 150 turnos); `LONGAS=1` diz quem estava na arena quando uma luta
+  passa disso. `--historia` (com `SO=historia` e `CENA=`) mede as lutas
+  de cena das ilhas: as gangues ficam entre 98% e 100%, o Jory de 63%
+  a 90%, o Kaspar de 53% a 63%, o Dekker de 43% a 55% (com o Primeape
+  eram cinco, e ele vencia uma vez em quatro) e o quintal do Blue, que
+  é escolha, de 25% a 33%. Ficha que muda de time roda ali e o
+  `fichas-sevii.js`.
 - **Quem veio de longe vai embora, e quem te conhece leva o seu
   número** (foi pedido assim: o pós-jogo não é obrigatório, e quem
   pulou as ilhas não conhece ninguém dali; os do torneio "não vão te
@@ -3686,14 +3722,13 @@ a 38; o desenho de cada um do elenco está em `docs/SEVII.md`.
 - **O domingo depois do Anne** é de quem atravessa de Kanto
   (`VIAJANTES_DA_COPA`, os inscritos de sempre do Torneio Aberto com
   falas daqui, montados por `quemNaCopa`), do Magnus e da Noa livre.
-  Sem a ficha montada do elenco, eles levam um Pokémon a mais por
-  rodada (`TAM_VIAJANTE`, e `mais` de cada um), e foi medido no
-  `sim-sevii.js` com `PARTIU=1`: 74% a 76% nas oitavas, 49% a 58% nas
-  quartas, 41% a 54% na semi, 42% a 56% na final, 6% a 13% de título (o
-  elenco fica em 76-80, 45-54, 48-51, 36-51 e 6-11). Na final eles
-  também levam um a menos que antes, menos a Odette e o Dax, que com
-  cinco perdiam a final de 67% a 77% das vezes. Rafe, Jett e
-  Kian ficaram fora: o time deles cai fácil mesmo com seis. O ovo do
+  Sem a ficha montada do elenco, o time das linhas deles cai fácil no
+  mesmo nível, e o ás vem `AJUSTE_VIAJANTE` (10) acima da conta da
+  rodada: medido no `sim-sevii.js` com `PARTIU=1`, o preparado vai de
+  66% a 75% nas oitavas, de 63% a 70% nas quartas, de 57% a 64% na semi
+  e de 41% a 44% na final (de 10% a 15% de título), o da conta fica em
+  3% de título e o ingênuo em 1%. Rafe, Jett e Kian ficaram fora: o
+  time deles cai fácil mesmo com seis. O ovo do
   Florian vem na primeira final a que você chega, como ele disse no
   jantar do Anne (`CopaSevii.ovoDoFlorian`, quando a semifinal cai), e
   só se a caixa térmica voltou; depois do Anne, só pra quem ele
@@ -3716,6 +3751,29 @@ nunca pro lugar que o final fechou), as duas páginas do mapa, as pistas, a
 pousada (cada um nas três conversas), a arena fora e dentro do
 domingo, cada rodada ganhando e perdendo, a chave da história nos dois
 fins e a Noa no cais.
+
+## Os títulos
+Foi pedido assim: quem vence o Torneio das Ilhas ganha o título de
+Campeão das Ilhas, e o Cartão de Treinador ganha uma aba de títulos pra
+escolher qual vai embaixo do nome. Mora em `js/story/titulos.js`
+(`TITULOS`, `Titulos`), e o título **não se guarda**: cada um sai do
+que você fez (`tem(d)`: o registro, o posto de agora, `campeao_de_kanto`,
+`torneiosVencidos`, `conferenciasVencidas` e `copasVencidas`), e só a
+escolha fica no save (`d.jogador.titulo`). Sem escolha, ou com uma que
+não vale mais (o posto que você largou), o cartão mostra o de sempre:
+o posto, o Campeão de Kanto ou o registro (`Titulos.idAtual`). O nome
+vai com as marcas de gênero e passa pelo `UI.esc`.
+
+O cartão (`UI.modalCartao(aba)`) tem as abas Cartão e Títulos
+(`abasDoCartao`, `modalCartaoTitulos`): o título que você tem aparece
+com o que você fez pra ter (`como`, que é memória, não dica), o que
+falta fica fechado (`???`, como a insígnia que você não viu), e "Usar no
+cartão" escolhe (`Titulos.escolher`). A primeira vitória de cada
+torneio avisa o título novo (`Titulos.aviso`, tipo `titulo`, com o
+desenho do cartão). Título novo entra em `TITULOS` com `id`, `nome`,
+`tem` e `como`, e na folha de regras ("Títulos", que lê o tamanho da
+lista); o `chk-telas` abre a aba, escolhe e confere a escolha que deixou
+de valer.
 
 ## A Pokédex Nacional
 O registro nacional (os 251, Johto no mato das Ilhas Sevii, as

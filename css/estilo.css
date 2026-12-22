@@ -5887,3 +5887,64 @@ h3.sec-conf{--sec:#7fb2ff}
 .quadra-lista .quadra-pk:not(.escolhido){opacity:.72}
 .quadra-lista .quadra-pk.escolhido{outline:2px solid var(--ac, #e8b923);outline-offset:-2px}
 .quadra-lista #quadra-batalhar{margin-top:6px}
+
+/* ---------- Torneio das Ilhas: a folha dos oito e o banco ---------- */
+.copa-lista #copa-inscrever{margin-top:6px}
+.quadra-lista .quadra-pk.banco .quadra-ordem{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.copa-time{
+  margin:14px 0 4px;padding:12px 14px;border-radius:14px;
+  background:color-mix(in srgb, var(--painel, #12313a) 80%, #3ccfb4 8%);
+  border:1px solid color-mix(in srgb, #3ccfb4 36%, transparent);
+}
+.copa-time-cab{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  font-family:var(--letra-hud, system-ui);margin:0 0 6px}
+.copa-time-cab b{font-size:.9rem;letter-spacing:.04em;color:#3ccfb4}
+.copa-time-cab small{font-size:.78rem;color:var(--texto-tenue, #9fb3b8)}
+.copa-time-cab.banco{margin-top:10px}
+.copa-time-lista{display:flex;flex-wrap:wrap;gap:6px}
+.copa-pk{display:flex;flex-direction:column;align-items:center;width:58px;padding:4px 2px 3px;border-radius:10px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.copa-pk img{width:40px;height:40px;max-width:none;image-rendering:pixelated}
+.copa-pk small{font:700 .7rem var(--letra-hud, system-ui);font-variant-numeric:tabular-nums;color:var(--texto-tenue, #9fb3b8)}
+.copa-pk.reserva{border-style:dashed;opacity:.85}
+.copa-pk.entrou{border-color:#3ccfb4;box-shadow:0 0 0 1px #3ccfb4 inset}
+.copa-pk.caido img{filter:grayscale(1) brightness(.7)}
+.copa-time-acao{margin-top:10px}
+.copa-troca .quadra-lista{margin-top:6px}
+.copa-troca h3{margin-top:14px}
+@media (max-width:520px){
+  .copa-time{padding:10px}
+  .copa-pk{width:50px}
+  .copa-pk img{width:34px;height:34px}
+}
+
+/* ---------- Cartão de Treinador: as abas e os títulos ---------- */
+.cartao-abas{display:flex;gap:4px;padding:8px 12px 0;
+  background:linear-gradient(180deg, var(--cart, #2f6fb5), color-mix(in srgb, var(--cart, #2f6fb5) 85%, #000))}
+.cartao-aba{
+  flex:0 0 auto;padding:6px 14px 7px;border:1px solid var(--cart-esc, #1d4373);border-bottom:none;border-radius:9px 9px 0 0;
+  background:color-mix(in srgb, var(--cart-papel-2, #e7e1d1) 70%, var(--cart, #2f6fb5));color:var(--cart-txt, #26241e);
+  font:600 13px var(--letra-hud, system-ui);cursor:pointer
+}
+.cartao-aba:hover{background:color-mix(in srgb, var(--cart-papel, #f3efe4) 85%, var(--cart, #2f6fb5))}
+.cartao-aba.sel{background:#fbf8f0}
+.cartao-aba:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.cartao-titulos{padding:12px 15px 15px}
+.titulos-lista{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.titulo-linha{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;
+  background:rgba(255,255,255,.55);border:1px solid var(--cart-linha, #c9c1ac)}
+.titulo-linha.sel{border-color:var(--cart, #2f6fb5);box-shadow:0 0 0 1px var(--cart, #2f6fb5) inset}
+.titulo-linha.bloqueado{opacity:.6;border-style:dashed}
+.titulo-selo{flex:0 0 auto;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;
+  background:var(--cart, #2f6fb5);color:#fff}
+.titulo-selo svg{width:17px;height:17px}
+.titulo-linha.bloqueado .titulo-selo{background:#8f8878}
+.titulo-txt{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;font-family:var(--letra-hud, system-ui)}
+.titulo-txt b{font-size:14px;color:var(--cart-txt, #26241e)}
+.titulo-txt small{font-size:12px;color:#6b6453}
+.titulo-no-cartao{flex:0 0 auto;font:700 11px var(--letra-hud, system-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--cart, #2f6fb5)}
+.titulo-linha .btn.mini{flex:0 0 auto}
+@media (max-width:520px){
+  .titulo-linha{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;row-gap:6px}
+  .titulo-linha .btn.mini, .titulo-no-cartao{grid-column:2;justify-self:start;margin:0}
+}

@@ -942,7 +942,7 @@ const Veteranos = {
     }
     Batalha.iniciar(meu, time[0], {
       tipo:'treinador', fuga:false, treinador:nome, arena: atual.arena || null,
-      timeInimigo: time.slice(1), revelarNatureza:true, erroIA: atual.erroIA != null ? atual.erroIA : ERRO_IA_VETERANO, vontadeIA:true,
+      timeInimigo: time.slice(1), revelarNatureza:true, erroIA: atual.erroIA != null ? atual.erroIA : ERRO_IA_VETERANO, vontadeIA: atual.vontadeIA != null ? !!atual.vontadeIA : true,
       introducao:`${nome} enviou ${nomeVisivel(time[0])} (Nv ${time[0].nivel})!`
     });
   },
@@ -1383,6 +1383,7 @@ const Conferencia = {
         Estado.darItem('Master Ball', 1);
         ganhos['Master Ball'] = (ganhos['Master Ball'] || 0) + 1;
         avisos.push({tipo:'item', texto:'A primeira Conferência vem com uma Master Ball no fundo do troféu.'});
+        if (typeof Titulos !== 'undefined') avisos.push(Titulos.aviso('conferencia'));
       }
       Estado.marcar('venceu_conferencia');
       Estado.registrar(`Venceu a Conferência do Planalto Indigo (${d.conferenciasVencidas}ª vez).`);

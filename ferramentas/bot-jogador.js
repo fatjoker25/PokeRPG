@@ -998,6 +998,14 @@ const SUSPEITO = [
       if (await page.locator('#evo-seguir:visible').count()) await page.locator('#evo-seguir').click({timeout:3000}).catch(() => {}); else await page.waitForTimeout(300);
       continue;
     }
+    /* a folha de inscrição do Torneio das Ilhas: os oito que a folha sugere
+       (o cinto e os mais fortes do PC) vão como estão; os toques da lista
+       são de quem monta o time, e o robô não monta */
+    if (await page.locator('#copa-inscrever:not([disabled])').count()){
+      await page.evaluate(() => { window.__passo && __passo('copa', {inscritos:(CopaSevii._montar || {sel:[]}).sel.length}); CopaSevii.confirmarInscricao(); })
+        .catch(e => erros.push('copa: ' + e.message));
+      continue;
+    }
 
     /* a leitura da Pokédex tem tela própria, que se anima e depois mostra
        a ficha com o "Fechar a Pokédex": espera a ficha */

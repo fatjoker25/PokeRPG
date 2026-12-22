@@ -37,7 +37,7 @@ const ELENCO_SEVII = [
 
 /* ─────────────────────────── JOHTO ─────────────────────────── */
 {
-  id:'soren', nome:'Soren', sobrenome:'Larkspur', f:false, idade:19, nasceu:[2, 11],
+  id:'soren', ajuste:3, nome:'Soren', sobrenome:'Larkspur', f:false, idade:19, nasceu:[2, 11],
   regiao:'Johto', de:'Blackthorn', classe:'Domador de Dragões', tipo:'Dragão',
   tracos:['teimoso', 'solitário', 'leal'], meta:'vinculo', forte:'resistencia',
   gosta:{lugar:'montanha', tipo:'Dragão', especie:'Salamence'},
@@ -72,7 +72,7 @@ const ELENCO_SEVII = [
   ]
 },
 {
-  id:'gideon', nome:'Gideon', sobrenome:'Spruce', f:false, idade:71, nasceu:[30, 3],
+  id:'gideon', ajuste:6, nome:'Gideon', sobrenome:'Spruce', f:false, idade:71, nasceu:[30, 3],
   regiao:'Johto', de:'Olivine', classe:'Pescador', tipo:null,
   tracos:['paciente', 'brincalhão', 'teimoso'], meta:'campeao', forte:'sorte',
   gosta:{lugar:'agua', tipo:'Água', especie:'Lapras'},
@@ -139,7 +139,7 @@ const ELENCO_SEVII = [
   ]
 },
 {
-  id:'ziggy', ajuste:8, nome:'Ziggy', sobrenome:'Bay', f:false, idade:28, nasceu:[1, 4],
+  id:'ziggy', ajuste:3, nome:'Ziggy', sobrenome:'Bay', f:false, idade:28, nasceu:[1, 4],
   regiao:'Johto', de:'Goldenrod', classe:'Radialista', tipo:null,
   tracos:['alegre', 'competitivo', 'sonhador'], meta:'poder', forte:'carisma',
   gosta:{lugar:'cidade', tipo:'Normal', especie:'Miltank'},
@@ -172,7 +172,7 @@ const ELENCO_SEVII = [
   ]
 },
 {
-  id:'saskia', nome:'Saskia', sobrenome:'Rush', f:true, idade:22, nasceu:[8, 8],
+  id:'saskia', ajuste:-6, nome:'Saskia', sobrenome:'Rush', f:true, idade:22, nasceu:[8, 8],
   regiao:'Johto', de:'Cianwood', classe:'Lutadora', tipo:null,
   tracos:['corajosa', 'alegre', 'impulsiva'], meta:'campeao', forte:'forca',
   gosta:{lugar:'agua', tipo:'Lutador', especie:'Hariyama'},
@@ -205,7 +205,7 @@ const ELENCO_SEVII = [
   ]
 },
 {
-  id:'florian', ajuste:5, nome:'Florian', sobrenome:'Ashgrove', f:false, idade:34, nasceu:[22, 9],
+  id:'florian', ajuste:-8, nome:'Florian', sobrenome:'Ashgrove', f:false, idade:34, nasceu:[22, 9],
   regiao:'Johto', de:'Rota 34', classe:'Criador Pokémon', tipo:null,
   tracos:['organizado', 'observador', 'cauteloso'], meta:'vinculo', forte:'intelecto',
   gosta:{lugar:'campo', tipo:'Normal', especie:'Eevee'},
@@ -238,7 +238,7 @@ const ELENCO_SEVII = [
   ]
 },
 {
-  id:'zev', ajuste:-6, nome:'Zev', sobrenome:'Fernley', f:false, idade:31, nasceu:[13, 12],
+  id:'zev', ajuste:-8, nome:'Zev', sobrenome:'Fernley', f:false, idade:31, nasceu:[13, 12],
   regiao:'Johto', de:'Mahogany', classe:'Pescador do Lago', tipo:null,
   tracos:['desconfiado', 'solitário', 'protetor'], meta:'heroi', forte:'percepcao',
   gosta:{lugar:'agua', tipo:'Sombrio', especie:'Houndoom'},
@@ -273,7 +273,7 @@ const ELENCO_SEVII = [
 
 /* ─────────────────────────── HOENN ─────────────────────────── */
 {
-  id:'skye', ajuste:3, nome:'Skye', sobrenome:'Fernwood', f:true, idade:15, nasceu:[20, 5],
+  id:'skye', ajuste:6, nome:'Skye', sobrenome:'Fernwood', f:true, idade:15, nasceu:[20, 5],
   regiao:'Hoenn', de:'Fortree', classe:'Escaladora', tipo:null,
   tracos:['sonhadora', 'distraída', 'alegre'], meta:'explorar', forte:'sorte',
   gosta:{lugar:'floresta', tipo:'Voador', especie:'Altaria'},
@@ -307,7 +307,7 @@ const ELENCO_SEVII = [
   ]
 },
 {
-  id:'calla', ajuste:6, nome:'Petra', sobrenome:'Sumac', f:true, idade:24, nasceu:[5, 1],
+  id:'calla', ajuste:8, nome:'Petra', sobrenome:'Sumac', f:true, idade:24, nasceu:[5, 1],
   regiao:'Hoenn', de:'Lavaridge', classe:'Dona de Termas', tipo:null,
   tracos:['orgulhosa', 'impulsiva', 'prática'], meta:'casa', forte:'carisma',
   gosta:{lugar:'vulcao', tipo:'Fogo', especie:'Torkoal'},
@@ -341,7 +341,7 @@ const ELENCO_SEVII = [
   ]
 },
 {
-  id:'imogen', ajuste:3, nome:'Imogen', sobrenome:'Vetch', f:true, idade:31, nasceu:[11, 8],
+  id:'imogen', ajuste:-8, nome:'Imogen', sobrenome:'Vetch', f:true, idade:31, nasceu:[11, 8],
   regiao:'Hoenn', de:'Mossdeep', classe:'Astrônoma', tipo:null,
   tracos:['calma', 'observadora', 'curiosa'], meta:'pokedex', forte:'intelecto',
   gosta:{lugar:'montanha', tipo:'Psíquico', especie:'Lunatone'},
@@ -374,7 +374,7 @@ const ELENCO_SEVII = [
   ]
 },
 {
-  id:'brody', ajuste:-10, nome:'Brody', sobrenome:'Teak', f:false, idade:38, nasceu:[27, 7],
+  id:'brody', ajuste:-8, nome:'Brody', sobrenome:'Teak', f:false, idade:38, nasceu:[27, 7],
   regiao:'Hoenn', de:'Slateport', classe:'Estivador', tipo:null,
   tracos:['protetor', 'impulsivo', 'leal'], meta:'heroi', forte:'forca',
   gosta:{lugar:'agua', tipo:'Água', especie:'Wailord'},
@@ -439,7 +439,7 @@ const ELENCO_SEVII = [
   ]
 },
 {
-  id:'oona', ajuste:2, nome:'Oona', sobrenome:'Yew', f:true, idade:16, nasceu:[31, 10],
+  id:'oona', ajuste:8, nome:'Oona', sobrenome:'Yew', f:true, idade:16, nasceu:[31, 10],
   regiao:'Hoenn', de:'Monte Pyre', classe:'Zeladora do Monte Pyre', tipo:'Fantasma',
   tracos:['calma', 'solitária', 'observadora'], meta:'vinculo', forte:'percepcao',
   gosta:{lugar:'cemiterio', tipo:'Fantasma', especie:'Dusclops'},
@@ -509,7 +509,7 @@ const ELENCO_SEVII = [
 
 /* ─────────────────────────── AS ILHAS ─────────────────────────── */
 {
-  id:'noa', ajuste:4, nome:'Noa', sobrenome:'Kelp', f:true, idade:16, nasceu:[9, 9],
+  id:'noa', ajuste:8, nome:'Noa', sobrenome:'Kelp', f:true, idade:16, nasceu:[9, 9],
   regiao:'Ilhas Sevii', de:'Ilha Um', classe:'Moça do Cais', tipo:null, rival:true,
   tracos:['desconfiada', 'ousada', 'leal'], meta:'casa', forte:'sorte',
   gosta:{lugar:'agua', tipo:'Sombrio', especie:'Sharpedo'},
