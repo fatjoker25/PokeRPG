@@ -22,8 +22,8 @@ SPRITES_FORA = ('sprites_nds/battle/back/', 'sprites_nds/battle/back_shiny/',
 # As GIFs animadas de Black/White (33 MB; 22 MB com o shiny pela paleta,
 # mais abaixo) entram só no arquivo único que fica no repositório, e que
 # tem que ficar abaixo dos 50 MB do aviso do GitHub; o artefato publicado
-# tem teto de 16 MB e sai sem elas — lá cada <img> cai sozinha na arte
-# parada.
+# tem teto de 16 MB e sai sem elas embutidas — lá elas vão como arquivos
+# do lado da página, e a que faltar cai sozinha na arte parada.
 SPRITES_SO_NO_UNICO = ('sprites_nds/battle/front_ani/', 'sprites_nds/battle/back_ani/',
                        'sprites_nds/battle/front_ani_shiny/', 'sprites_nds/battle/back_ani_shiny/')
 sprites = {}
@@ -146,7 +146,7 @@ for dex in lista_da_abertura():
 if da_abertura:
     print(f'abertura do artefato: {len(da_abertura)} GIFs, {sum(len(v) for v in da_abertura.values())/1024:.0f} KB')
 
-def montar(dados, paletas=None):
+def montar(dados, paletas=None, ani_ao_lado=False):
     # Os estilos entram uma vez, no lugar do primeiro <link>, e os outros
     # <link> saem. O re.sub com o texto de troca punha TODOS os estilos no
     # lugar de CADA <link>: com sete folhas, o CSS ia sete vezes (3 MB a
@@ -163,6 +163,9 @@ def montar(dados, paletas=None):
     if paletas:
         blocos.insert(0, '/* ===== shiny animado pela paleta (' + str(len(paletas)) + ') ===== */\n'
                          'const SPRITES_PALETA = ' + json.dumps(paletas, separators=(',', ':')) + ';')
+    if ani_ao_lado:
+        blocos.insert(0, '/* as GIFs da luta vão do lado da página publicada (caminhoSpriteAni) */\n'
+                         'const SPRITES_ANI_AO_LADO = true;')
     if dados:
         blocos.insert(0, '/* ===== sprites embutidos (' + str(len(dados)) + ') ===== */\n'
                          'const SPRITES_DATA = ' + json.dumps(dados, separators=(',', ':')) + ';')
@@ -177,9 +180,18 @@ if os.path.getsize('pokerpg.html') > 50 * 1024 * 1024:
     print('  ATENÇÃO: passou de 50 MB, o GitHub avisa a cada push (ver CLAUDE.md, "A arte é de corpo inteiro")')
 
 # variante para publicação como Artifact: sem doctype/html/body (o host envolve)
-# e sem as GIFs, que não cabem no teto de 16 MB — menos as da abertura
-saida = montar(dict(sprites, **da_abertura))
+# e sem as GIFs, que não cabem no teto de 16 MB — menos as da abertura. As
+# da luta vão publicadas como arquivos do lado da página, no caminho da
+# pasta (sprites_nds/battle/*_ani*/), e o jogo pede cada uma quando ela
+# aparece (SPRITES_ANI_AO_LADO)
+saida = montar(dict(sprites, **da_abertura), ani_ao_lado=True)
 titulo = '<title>Pok\u00e9RPG</title>'
+# a descrição que a busca da publicação lê, logo depois do título
+titulo += ('\n<meta name="claude:search" content="Pok\u00e9RPG \u00e9 um RPG de texto em Kanto, '
+           'com lutas por turnos no sistema Pok\u00e9role e a arte dos jogos de DS. Quem joga cria '
+           'um treinador, escolhe o rumo da hist\u00f3ria em cap\u00edtulos, captura e treina Pok\u00e9mon '
+           'e enfrenta gin\u00e1sios, a Elite dos Quatro e o Torneio das Ilhas. Lembra um livro-jogo '
+           'misturado com os jogos de Pok\u00e9mon de Game Boy e DS.">')
 estilo = '\n'.join(re.findall(r'<style>.*?</style>', saida, re.S))
 corpo  = re.search(r'<body[^>]*>(.*?)</body>', saida, re.S).group(1)
 estilo = estilo.replace('html,body{margin:0;padding:0}', 'body{margin:0}')

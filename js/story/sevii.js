@@ -39,6 +39,9 @@
      _pagou / _fugiu                         quem caiu e como
      sv_viu_o_barco, sv_oona_ajudou          o que se achou no caminho
    ============================================================ */
+
+/* a diária da pousada da arena, depois do arco (Sevii.diaria) */
+const DIARIA_DA_POUSADA = 2500, MORAL_DA_DIARIA = 5;
 const SEVII_CAPS = [33, 34, 35, 36, 37, 38];
 /* Quem veio de Johto e de Hoenn fica ESTADIA_DO_ELENCO dias depois da
    final (o c38_fim carimba o dia) e embarca no S.S. Anne, na Ilha Um,
@@ -309,6 +312,10 @@ const Sevii = {
       /* quem não foi ao cais acha os números no balcão */
       else if (this.temBilhete(d)) lista.push({id:'sevii_bilhete', titulo:'O balcão da pousada',
         sub:'A dona da pousada acena com um envelope quando você passa na porta.'});
+      /* a diária: a noite na pousada, com a água quente da terma */
+      lista.push({id:'sevii_diaria', titulo:`Passar a noite na pousada — ${fmtDin(DIARIA_DA_POUSADA)} ₽`,
+        sub:'O quarto dá pro cânion, e a terma de baixo fica aberta até a meia-noite.',
+        fechada:this.diariaFechada(d)});
     }
     /* o dia em que o Anne leva quem veio de longe */
     if (id === 'ilha_um' && f >= 6 && this.diaDaPartida(d) === d.relogio.dia && this.reg(d).embarcou == null)
@@ -326,6 +333,7 @@ const Sevii = {
     if (x.startsWith('balsa_')) return this.embarcar(x.slice(6));
     if (x === 'arena') return CopaSevii.tela();
     if (x === 'pousada') return this.pousada();
+    if (x === 'diaria') return this.diaria();
     if (x === 'despedida') return this.despedida();
     if (x === 'bilhete') return this.bilhete();
     if (x.startsWith('sentar_')) return this.sentar(x.slice(7));
@@ -459,6 +467,36 @@ const Sevii = {
     }
     Estado.salvar('auto');
     Exploracao.tela(av);
+  },
+
+  /* ── a diária: a noite na pousada da arena ──
+     Depois do arco, quem tem dinheiro dorme na pousada: o time acorda
+     curado e comido, e a água quente da terma deixa todo mundo de bom
+     humor (+MORAL_DA_DIARIA). Uma noite por dia. É o que o prêmio do
+     Campeão compra nas ilhas. */
+  diariaFechada(d){
+    d = d || Estado.dados;
+    if (this.reg(d).diariaDia === d.relogio.dia) return 'Você dormiu aqui esta noite. O quarto fica pra amanhã.';
+    if (Estado.j.dinheiro < DIARIA_DA_POUSADA) return `Falta dinheiro: a diária é ${fmtDin(DIARIA_DA_POUSADA)} ₽.`;
+    return null;
+  },
+  diaria(){
+    const d = Estado.dados, r = this.reg(d);
+    if (this.diariaFechada(d)) return Exploracao.tela();
+    Estado.j.dinheiro -= DIARIA_DA_POUSADA;
+    Relogio.amanhaAs(7);
+    r.diariaDia = d.relogio.dia;
+    d.time.forEach(p => { if (p.morto) return; curarTotal(p); p.moral = Math.min(100, (p.moral || 50) + MORAL_DA_DIARIA); });
+    if (typeof Fome !== 'undefined') Fome.alimentarTime();
+    Estado.curarJogador(30);
+    Estado.recuperarVontadeJogador();
+    Estado.registrar('Passou a noite na pousada da arena, na Ilha Sete.');
+    Estado.salvar('auto');
+    Exploracao.tela([
+      {tipo:'item', texto:`−${fmtDin(DIARIA_DA_POUSADA)} ₽`},
+      {tipo:'cura', texto:'A dona da pousada leva todo mundo pra terma de baixo antes do jantar. O time fica na água quente até as luzes do cânion apagarem.'},
+      {tipo:'moral', texto:'De manhã está todo mundo inteiro, comido e de bom humor.'}
+    ]);
   },
 
   /* ── a pousada da arena: quem veio de longe conta da jornada ──

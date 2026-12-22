@@ -3,7 +3,7 @@
    Abre o jogo no navegador e, pra cada luta que existe, nas duas fichas
    (Homem e Mulher):
      ginásios, Elite e Campeão, torneio, o Ezra e os rivais extras, os
-     treinadores de estrada nos quatro escalões, os veteranos, a
+     treinadores de estrada nos quatro escalões e no de depois do fim, os veteranos, a
      Conferência, as provas e as brigas de serviço da rede, as
      barreiras, as revanches do PokéNav e toda luta marcada nas cenas
      dos capítulos;
@@ -176,6 +176,12 @@ const raiz = path.resolve(__dirname, '..');
     TREINADORES_ESTRADA.forEach(t => [0, 2, 4, 7].forEach(ins => add(`estrada ${t.id} (${ins})`, ins, 4 + ins * 2, () => {
       if (t.locais && t.locais[0]) Mundo.viajar(t.locais[0]);
       Estrada.desafiar(t.id, 'procurar'); })));
+    /* e o quinto, depois do fim: quem já te parou volta uma vez, com o time
+       de cima e um Pokémon a mais (estrada.js, ESCALOES_ESTRADA) */
+    TREINADORES_ESTRADA.filter(t => !t.barreira).forEach(t => add(`estrada ${t.id} (depois do fim)`, 8, 28, d => {
+      d.depoisDoFim = {final:'chk', dia:d.relogio.dia};
+      if (t.locais && t.locais[0]) Mundo.viajar(t.locais[0]);
+      Estrada.desafiar(t.id, 'procurar'); }));
     /* veteranos e Conferência */
     VETERANOS.forEach(v => add(`veterano ${v.nome}`, 8, 20, () => Veteranos.lutar(v.id)));
     if (typeof Conferencia !== 'undefined'){

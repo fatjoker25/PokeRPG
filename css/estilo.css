@@ -145,6 +145,12 @@ body{
   box-shadow:var(--sombra), inset 0 1px 0 rgba(255,255,255,.06);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
 }
+/* na luta, no celular e em tela baixa, o topo não gruda: ele tapava um
+   quarto da tela e cortava a mensagem do turno (iPhone SE), e na luta
+   o Time e a Mochila do alto ficam trancados (a luta tem os dela) */
+@media (max-width:560px), (max-height:700px){
+  #app:has(> .painel-batalha) > .topo{position:relative;top:auto}
+}
 .topo-quem{display:flex;align-items:center;gap:10px;min-width:0}
 .topo-rosto{
   position:relative;flex:0 0 auto;width:44px;height:44px;border-radius:50%;overflow:hidden;
@@ -5371,6 +5377,12 @@ h3.sec-ir{--sec:#5aa7ff}
   color:var(--texto-fraco);background:rgba(0,0,0,.24);box-shadow:inset 0 0 0 1px var(--borda);
 }
 .diario-lista .dl-texto{font-size:14px;line-height:1.5}
+
+/* o que você sabe: um cartão por fio, com as pistas de cada capítulo */
+.sabe{display:flex;flex-direction:column;gap:10px}
+.sabe-fio{padding:10px 14px 6px;border-radius:14px;border:1px solid color-mix(in srgb, var(--ac, var(--destaque)) 26%, transparent);
+  background:color-mix(in srgb, var(--ac, var(--destaque)) 6%, var(--painel-2))}
+.sabe-fio h4{margin:0 0 2px;font:700 15px/1.3 var(--letra-hud, var(--fonte));color:color-mix(in srgb, var(--ac, var(--destaque)) 60%, var(--texto))}
 
 /* o códice: a barra de quantos de quantos */
 .codice-barra{height:6px;margin:-2px 0 10px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}

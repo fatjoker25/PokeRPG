@@ -199,6 +199,13 @@ VARIACOES = {
     'sevii_lund':    dict(base='base/policeman',             # a farda verde-escura da Guarda das Ilhas
                           extra=[(['#202030', '#303040', '#384068', '#507080', '#7890a8'], dict(h=182, s=.34, l=(.12, .56))),
                                  (['#1070b8'], dict(h=182, s=.55, l=(.34, .34)))]),
+    # --- a casa: a avó de quem joga era a turista das sacolas (touristf2),
+    #     que lia como piada na despedida; nenhuma senhora do acervo está livre,
+    #     então ela ganha a senhora de chapéu num casaco ameixa, com o cachecol
+    #     mostarda e o novelo na mão, só dela (RETRATO_DA_CASA)
+    'avo':    dict(base='trainers/madame_gen4',
+                   extra=[(['#4c3d35', '#80654c', '#c19254'], dict(h=338, s=.24, l=(.20, .58))),
+                          (['#3d262d', '#653544', '#a44454', '#ff7689'], dict(h=44, s=.55, l=(.22, .76)))]),
     'sevii_penrose': dict(base='base/richboy-gen4',          # o cabelo grisalho
                           cabelo=dict(cores=['#5a5283', '#8b73a4'], h=230, s=.05, l=(.40, .72))),
 }

@@ -279,7 +279,7 @@ const MESMA_PESSOA = {
    retratoDaCasa(), pelo papel (falaCasa), nunca pelo nome: irmão que se
    chama Bruno não pode ganhar o rosto do Bruno da Elite. */
 const RETRATO_DA_CASA = {
-  'mãe':'trainers/mom', 'avó':'trainers/touristf2', 'tia':'trainers/johanna', 'madrinha':'trainers/johanna',
+  'mãe':'trainers/mom', 'avó':'trainers/avo', 'tia':'trainers/johanna', 'madrinha':'trainers/johanna',
   'irmã mais velha':'trainers/touristf', 'pai':'trainers/pokefan_gen6xy', 'avô':'trainers/expert_gen3',
   'tio':'trainers/pokefan_gen6xy', 'padrinho':'trainers/expert_gen3', 'irmão mais velho':'trainers/youngathlete'
 };

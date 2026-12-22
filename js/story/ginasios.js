@@ -163,11 +163,16 @@ const GINASIOS = [
 /* ── CELADON ────────────────────────────────────────────── */
 {
   id:'celadon', cidade:'Celadon', lider:'Erika', tipo:'Grama',
-  insignia:'Insígnia Arco-Íris', dificuldade:2,
+  /* o capítulo 8 tem área 30 e o time das três insígnias saía no 23:
+     o piso fica a 4 da área, não a 8, e cada escalão do meio tem um
+     Pokémon a mais. A vitória no nível da área quase não mexe (o tipo
+     pesa mais que o nível: 99% → 97%), mas a luta custa mais (1,2 → 1,6
+     caídos), medido no sim-ginasios.js */
+  insignia:'Insígnia Arco-Íris', dificuldade:2, abaixoDaArea:4,
   escaloes:[
     {min:0, especies:[43, 69], variacoes:[46,102,43]},                       // Oddish, Bellsprout
-    {min:2, especies:[44, 70, 102], variacoes:[46,102,44,70]},                  // Gloom, Weepinbell, Exeggcute
-    {min:4, especies:[45, 70, 114, 102], variacoes:[47,103,45,71]},             // Vileplume, Weepinbell, Tangela, Exeggcute
+    {min:2, especies:[44, 114, 70, 102], variacoes:[46,102,44,70]},             // Gloom, Tangela, Weepinbell, Exeggcute
+    {min:4, especies:[45, 47, 70, 114, 102], variacoes:[47,103,45,71]},         // Vileplume, Parasect, Weepinbell, Tangela, Exeggcute
     {min:6, especies:[45, 71, 114, 103, 3], variacoes:[47,103,114,45]}           // Vileplume, Victreebel, Tangela, Exeggutor, Venusaur
   ],
   efeito:'Você passa a reconhecer veneno, remédio e o que há entre os dois. (+1 Intelecto)',
@@ -333,13 +338,15 @@ const GINASIOS = [
 /* ── CINNABAR ───────────────────────────────────────────── */
 {
   id:'cinnabar', cidade:'Cinnabar', lider:'Blaine', tipo:'Fogo',
-  insignia:'Insígnia Vulcão', dificuldade:4,
+  /* o mesmo da Erika: o 16 tem área 52 e o time das cinco saía no 44
+     (100%, 1,5 caídos → 100%, 2,2) */
+  insignia:'Insígnia Vulcão', dificuldade:4, abaixoDaArea:4,
   /* a folha plastificada na porta: só às quintas, das duas às seis */
   horario:{dia:3, de:14, ate:18, texto:'Na porta, a folha plastificada: desafios às quintas, das duas às seis da tarde.'},
   escaloes:[
     {min:0, especies:[37, 58], variacoes:[37,58,77]},                       // Vulpix, Growlithe
     {min:2, especies:[37, 58, 77], variacoes:[37,58,77]},                   // + Ponyta
-    {min:4, especies:[38, 78, 126, 58], variacoes:[38,78,126,59]},              // Ninetales, Rapidash, Magmar, Growlithe
+    {min:4, especies:[38, 78, 126, 136, 58], variacoes:[38,78,126,59]},         // Ninetales, Rapidash, Magmar, Flareon, Growlithe
     {min:6, especies:[38, 78, 126, 136, 59, 6], variacoes:[38,78,126,136]}       // + Flareon, Arcanine, Charizard
   ],
   efeito:'Você passa a improvisar quando o plano falha. (+1 Sorte)',
@@ -466,11 +473,16 @@ function escalaoDe(g, n){
    de 6 a 13 níveis mais fraca que a luta de história daquele ponto
    (Misty no 17 pra um capítulo de área 30), e não preparava ninguém. */
 const ABAIXO_DA_AREA = 8;
-function pisoDoGinasio(){
+/* o ginásio que costuma cair num capítulo de área bem acima do time das
+   insígnias dele (a Erika no 8, de área 30, com o time de três; o Blaine
+   no 16, de área 52, com o de cinco) tem o piso mais perto da área
+   (abaixoDaArea): pelo escalão, ele saía de graça */
+function pisoDoGinasio(g){
   const d = Estado.dados;
   if (!d || d.capitulo < 2 || typeof Historia === 'undefined') return 0;
   const cap = Historia.capitulo(d.capitulo);
-  return cap && cap.nivelArea ? cap.nivelArea - ABAIXO_DA_AREA : 0;
+  const abaixo = g && g.abaixoDaArea != null ? g.abaixoDaArea : ABAIXO_DA_AREA;
+  return cap && cap.nivelArea ? cap.nivelArea - abaixo : 0;
 }
 /* Nem corre na frente dela: o time fica no máximo no nível da área do
    capítulo, e o ás no máximo ACIMA_DA_AREA acima. Sem isso o Blue (sete
@@ -506,7 +518,7 @@ function timeGinasio(g, nForcado){
   const esc = escalaoDe(g, n);
   let faixa = ESCALOES_NIVEL[0];
   for (const f of ESCALOES_NIVEL) if (n >= f.min) faixa = f;
-  const base = Math.max(faixa.base + (g.dificuldade || 0) + (n - faixa.min) * 3, pisoDoGinasio());
+  const base = Math.max(faixa.base + (g.dificuldade || 0) + (n - faixa.min) * 3, pisoDoGinasio(g));
 
   // o líder não repete o mesmo time: parte dos slots varia a cada desafio
   const especies = esc.especies.slice();

@@ -38,6 +38,12 @@ function c26_titularesDeVolta(d){ return typeof Titulares !== 'undefined' ? Titu
    perde sobe a escadinha e vai embora; no fim só sobra o Sr. Mervin.
    Cada um tem a linha de quando sai da fila (`desce`) e de quando
    perde (`sobe`); a do Lance perdendo mora em c21_venceu_elite. */
+/* o intervalo do poço é o do corredor da ala (levantarNoCorredor, em
+   liga.js): quem caiu levanta com metade do HP, e a Vontade volta. Aqui
+   quem faz é o velho da borda, com a caixa que ele desce pela corda */
+function c26_intervalo(d){ if (typeof levantarNoCorredor === 'function') levantarNoCorredor(d); }
+const c26_velhoDaBorda = 'Entre uma cadeira e outra, o velho da borda desce uma caixa de Revive pela corda e sobe ela vazia. Quem caiu levanta, todo mundo recupera o fôlego, e quem ficou de pé continua como está.';
+
 const C26_POCO = {
   giselle:{
     desce:d=>[
@@ -1637,22 +1643,22 @@ c21_luta_elite:{
 },
 
 c21_poco_segunda:{
-  texto:[...c26_poco('sobe', 0), ...c26_poco('desce', 1)],
-  repetivel:true, ef:{executar:d=>{ d.flags.poco_parou = 2; }},
+  texto:[c26_velhoDaBorda, ...c26_poco('sobe', 0), ...c26_poco('desce', 1)],
+  repetivel:true, ef:{executar:d=>{ d.flags.poco_parou = 2; c26_intervalo(d); }},
   batalha:{elite:1, tipo:'treinador', fuga:false,
            vitoria:'c21_poco_terceira', derrota:'c21_perdeu_elite', gameover:'gameover'}
 },
 
 c21_poco_terceira:{
-  texto:[...c26_poco('sobe', 1), ...c26_poco('desce', 2)],
-  repetivel:true, ef:{executar:d=>{ d.flags.poco_parou = 3; }},
+  texto:[c26_velhoDaBorda, ...c26_poco('sobe', 1), ...c26_poco('desce', 2)],
+  repetivel:true, ef:{executar:d=>{ d.flags.poco_parou = 3; c26_intervalo(d); }},
   batalha:{elite:2, tipo:'treinador', fuga:false,
            vitoria:'c21_poco_quarta', derrota:'c21_perdeu_elite', gameover:'gameover'}
 },
 
 c21_poco_quarta:{
-  texto:[...c26_poco('sobe', 2), ...c26_poco('desce', 3)],
-  repetivel:true, ef:{executar:d=>{ d.flags.poco_parou = 4; }},
+  texto:[c26_velhoDaBorda, ...c26_poco('sobe', 2), ...c26_poco('desce', 3)],
+  repetivel:true, ef:{executar:d=>{ d.flags.poco_parou = 4; c26_intervalo(d); }},
   batalha:{elite:3, tipo:'treinador', fuga:false,
            vitoria:'c21_venceu_elite', derrota:'c21_perdeu_elite', gameover:'gameover'}
 },

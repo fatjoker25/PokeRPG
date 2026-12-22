@@ -73,6 +73,8 @@ const QUANDO = {pewter:[2, 0], cerulean:[3, 1], vermilion:[5, 2], celadon:[8, 3]
 const SO = process.env.GIN ? process.env.GIN.split(',') : null;
 /* DIF=viridian:4,saffron:2 troca a dificuldade de um ginásio só na medição */
 for (const par of (process.env.DIF || '').split(',').filter(Boolean)){ const [id, v] = par.split(':'); const g = GINASIOS.find(x => x.id === id); if (g) g.dificuldade = +v; }
+/* ABAIXO=celadon:4 troca o piso de um ginásio (abaixoDaArea) só na medição */
+for (const par of (process.env.ABAIXO || '').split(',').filter(Boolean)){ const [id, v] = par.split(':'); const g = GINASIOS.find(x => x.id === id); if (g) g.abaixoDaArea = +v; }
 const CAP = process.env.CAP ? +process.env.CAP : null;
 console.log('ginásio      cap área ins  time do líder                              | jogador: área−6 / área−3 / área / área+2 (caídos na área)');
 for (const g of GINASIOS){

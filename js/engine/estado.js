@@ -157,7 +157,7 @@ const ITENS_INFO = {
                   sabido:{revive_nao_ressuscita:'Quem morreu de verdade não volta com isso. Você aprendeu do jeito ruim.'}},
   'Max Revive':  {tipo:'revive', inteiro:true, cat:'Recuperação',
                   ficha:'Levanta um Pokémon desmaiado com o HP cheio · não age em morto',
-                  desc:'Traz de volta quem desmaiou, inteiro. Loja nenhuma vende: quem tem, achou ou ganhou.',
+                  desc:'Traz de volta quem desmaiou, inteiro. Só a prateleira do Campeão, no saguão do Planalto, vende; quem não senta na cadeira achou ou ganhou.',
                   sabido:{revive_nao_ressuscita:'Quem morreu de verdade não volta com isso. Você aprendeu do jeito ruim.'}},
   'Antidote':    {tipo:'status', cura:'veneno', cat:'Recuperação',
                   ficha:'Remove veneno · 1 alvo',

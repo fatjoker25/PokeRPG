@@ -3213,6 +3213,77 @@ const SUSPEITO = [
       return b ? +b.textContent : 0;
     };
   });
+  /* o quadro "O que você sabe" (sabe.js): nada com um capítulo só, o fio
+     com dois, a ordem da jornada, o teto por capítulo, o nome inteiro da
+     Colman só depois de alguém dizer, e o texto limpo no Diário */
+  await restaurar();
+  await tentar('diário/o que você sabe', () => {
+    const d = Estado.dados, lixo = /undefined|NaN|null|\{[a-zà-ú|]+\}|<\/?[a-z]/i;
+    d.cenasAplicadas = {};
+    const marca = (cap, id) => { d.cenasAplicadas[cap + ':' + id] = true; };
+    const tem = () => !!document.querySelector('#modal .sabe');
+    UI.modalDiario(); if (tem()) throw new Error('o quadro aparece sem pista nenhuma'); UI.fecharModal(true);
+    marca(6, 'c6_leu_tudo');
+    UI.modalDiario(); if (tem()) throw new Error('o quadro aparece com pista de um capítulo só'); UI.fecharModal(true);
+    marca(9, 'c9_quem_e_renno');
+    let fios = Sabe.fios(d);
+    const colman = fios.find(f => f.id === 'colman');
+    if (!colman) throw new Error('o fio da Colman não aparece com o 6 e o 9');
+    if (colman.nome !== 'H. Colman') throw new Error('o quadro diz "' + colman.nome + '" antes de alguém dizer o nome inteiro');
+    if (fios.some(f => f.id === 'sala704')) throw new Error('o fio da sala 704 aparece com um capítulo só');
+    marca(18, 'c18_quem_assina'); marca(18, 'c18_quintela_achou'); marca(29, 'c29_quem_paga'); marca(25.01, 'cl3_a_busca');
+    ['c18_ab_a_fila_do_banco', 'c18_direto_na_704', 'c18_vigia_o_predio', 'c18_hemero_o_que_ela_pediu', 'c18_liga_quem_assinou'].forEach(id => marca(18, id));
+    fios = Sabe.fios(d);
+    if (fios.find(f => f.id === 'colman').nome !== 'Hester Colman') throw new Error('o nome inteiro não aparece depois do 18');
+    const sala = fios.find(f => f.id === 'sala704');
+    if (!sala) throw new Error('o fio da sala 704 não aparece com o 6, o 18 e o 29');
+    const ordem = sala.pistas.map(p => capNaJornada({capitulo:p.cap}));
+    if (ordem.some((x, i) => i && x < ordem[i - 1])) throw new Error('as pistas da sala 704 fora da ordem da jornada: ' + ordem.join(' '));
+    for (const f of fios){
+      const porCap = {};
+      f.pistas.forEach(p => { porCap[p.cap] = (porCap[p.cap] || 0) + 1; });
+      if (Object.values(porCap).some(n => n > PISTAS_POR_CAPITULO)) throw new Error(`o fio ${f.id} passa de ${PISTAS_POR_CAPITULO} pistas num capítulo`);
+    }
+    UI.modalDiario();
+    const q = document.querySelector('#modal .sabe');
+    if (!q) throw new Error('o quadro não aparece no Diário');
+    const t = q.innerText;
+    if (lixo.test(t)) throw new Error('o quadro tem texto quebrado: ' + t.match(lixo)[0]);
+    if (!/Cap 6/.test(t) || !/Lei · III/.test(t)) throw new Error('o quadro não diz o capítulo de cada pista');
+    const h3 = [...document.querySelectorAll('#modal h3')].map(h => h.textContent);
+    if (h3.indexOf('O que você sabe') !== 1) throw new Error('o quadro não está entre "Onde você está" e "O que aconteceu": ' + h3.join(' | '));
+    UI.fecharModal(true);
+  });
+  /* o respiro (respiro.js): depois do capítulo pesado, uma linha na frente
+     da abertura, sem repetir, com a espécie vista; depois do leve, nada */
+  await restaurar();
+  await tentar('capítulo/o respiro', () => {
+    const d = Estado.dados, pesado = CAPITULOS.find(c => /sombrio/i.test(c.tom || '') && !c.caminho && !c.posJogo),
+      leve = CAPITULOS.find(c => c.tom && !/sombrio/i.test(c.tom) && !c.caminho && !c.posJogo);
+    d.capitulosFechados = [pesado.num]; d.respirosVistos = []; d.flags.tem_pokedex = true;
+    const vistos = new Set();
+    for (const amb of ['campo', 'floresta', 'cidade', 'agua', 'caverna', 'montanha', 'vulcao', 'cemiterio', 'ruina']){
+      const lugar = Object.keys(LOCAIS).find(id => (LOCAIS[id].ambiente || 'campo') === amb && !ehSevii(id));
+      if (!lugar) continue;
+      d.local = lugar;
+      const r = Respiro.talvez(pesado.num + 1);
+      if (!r || r.tipo !== 'momento' || !r.texto) throw new Error('sem respiro depois do ' + pesado.num + ' em ' + amb);
+      const e = RESPIROS.find(x => x.texto === r.texto);
+      if (vistos.has(e.id)) throw new Error('o respiro repetiu: ' + e.id);
+      vistos.add(e.id);
+      if (d.flags.tem_pokedex && !e.dex.every(x => Estado.pdex().vistos[x])) throw new Error('a espécie do respiro não ficou vista: ' + e.id);
+    }
+    d.capitulosFechados = [leve.num];
+    if (Respiro.talvez(leve.num + 1)) throw new Error('respiro depois de capítulo leve (' + leve.tom + ')');
+    d.capitulosFechados = [pesado.num];
+    if (Respiro.talvez(SEVII_CAPS[0])) throw new Error('respiro no capítulo das ilhas');
+    /* na tela: a abertura do capítulo começa pelo respiro */
+    d.capitulosFechados = [pesado.num]; d.respirosVistos = []; d.local = 'viridian';
+    const prox = CAPITULOS.find(c => c.num === pesado.num + 1);
+    if (Linhas && Linhas.talvez) { const t = Linhas.talvez; Linhas.talvez = () => false; try { Jogo.entrarNoCapitulo(prox.num); } finally { Linhas.talvez = t; } }
+    const m = document.querySelector('#app .momento');
+    if (!m) throw new Error('a abertura do capítulo não mostra o respiro');
+  });
   await restaurar();
   await tentar('missões/capítulo longe', () => {
     semMissoes();

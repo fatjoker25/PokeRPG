@@ -373,8 +373,16 @@ ferramentas/chk-arte.py` confere cada GIF contra a arte parada da mesma
 vista, pela cor: GIF nova ou trocada passa por ali. Sem a GIF a `<img>` cai sozinha na arte parada
 (`spriteParado`). O `pokerpg.html` **embute as GIFs**
 (`SPRITES_SO_NO_UNICO` no `build.py`; ~42 MB, ~4 s pra carregar); o
-`artefato.html` não, porque a publicação tem teto de 16 MB — lá a arte é
-a parada, menos a da abertura (ver "A abertura").
+`artefato.html` não, porque a publicação tem teto de 16 MB. Lá elas vão
+**como arquivos do lado da página**, no mesmo caminho da pasta
+(`sprites_nds/battle/front_ani/25.gif` e as outras três), e o build
+põe `SPRITES_ANI_AO_LADO` no artefato pra `caminhoSpriteAni` pedir cada
+uma quando ela aparece. Publicar o jogo é publicar a página e as quatro
+pastas (uns 1.050 arquivos, 36 MB: o `publish_files` leva 256 por vez, e
+a que ainda não subiu cai na arte parada). Foi o relatório da jogada
+que pediu: o jogo publicado era todo parado, menos a abertura (ver "A
+abertura"), que continua embutida pra animar antes de qualquer arquivo
+chegar.
 
 O `pokerpg.html` fica no repositório e tem que ficar **abaixo de 50 MB**,
 o aviso do GitHub (já passou: 57 MB). O que segura é a paleta: 363 dos
@@ -1277,6 +1285,24 @@ fundação" que só aparece no fim dele). Cena nova que avança uma ponta
 entra na lista dela, na ordem da história, e precisa de `registrar`;
 o `chk-telas` confere as duas coisas.
 
+O fio vale só dentro do capítulo, e o que liga uma cidade à outra
+mora no **quadro "O que você sabe"**, no Diário, entre "Onde você
+está" e "O que aconteceu" (`js/story/sabe.js`, `FIOS_DA_JORNADA`,
+`Sabe.html`). Foi o relatório da jogada que pediu: até o 18 cada
+cidade é um mistério quase solto, e quem joga em várias sessões perde
+o que liga uma à outra. Cada fio é uma coisa que aparece escrita nas
+duas pontas (a sala 704, o nome da Colman, as estações, os cadernos do
+Fuji, os tanques, o baú), e cada pista é a linha de diário
+(`registrar`) da cena em que você soube dela, lida por
+`Historia.aconteceuNo` (o diário guarda só as últimas quatrocentas
+linhas; a cena aplicada não some). O fio só aparece com pistas de dois
+capítulos, até `PISTAS_POR_CAPITULO` de cada, na ordem da jornada
+(`capNaJornada`). É memória: não diz o que aquilo quer dizer, e não
+junta o que o texto não junta — o nome inteiro da Colman só depois que
+alguém disse o nome inteiro. Cena nova que repete um fio entra na
+lista dele com o capítulo onde ela mora (o `c23_` do 28 é do 28), e o
+`valida.js` reprova cena que não existe ou não tem `registrar`.
+
 Pelo mesmo motivo, descoberta grande do meio do jogo não vem só de
 papel. O 18 é o capítulo das atas e continua sendo, mas o atendente da
 transportadora que diz "se quiser ver, é só estar aqui às onze" agora
@@ -1293,6 +1319,16 @@ ameaça ninguém, nada se descobre em papel, e a escolha é pequena (ajudar
 a mudar um regador, apitar corrida de Krabby, ficar até o Caterpie virar
 Metapod). Uma delas é o Ezra numa ponte de Cerulean, sem luta, que só
 aparece com o arco dele bom (`parceiro` ou `rival`) e antes do 17.
+
+Depois de um capítulo pesado (o tom com "sombrio"), o seguinte abre
+com um **respiro** (`js/story/respiro.js`, `RESPIROS`, `Respiro.talvez`,
+chamado no `Jogo.entrarNoCapitulo`): uma linha, um Pokémon de Kanto
+perto de onde o capítulo te encontra (pelo ambiente do lugar), fazendo
+o que faz, sem escolha. Foi o relatório da jogada que pediu: do 5 ao
+27 nenhum capítulo é leve, e a cena leve da cidade é opcional. Não
+repete enquanto houver outro (`d.respirosVistos`), marca a espécie
+como vista e não vale nas ilhas. Respiro novo entra com o ambiente e a
+espécie, e segue a regra do encanto: repara e para ali.
 
 E **cada trecho da jornada tem um encanto** em `EVENTOS_ROTA` (a
 migração dos Butterfree no começo, os Staryu acesos na água, o Pidgeot
@@ -1497,10 +1533,16 @@ o Max Revive é `revive` com `inteiro` (levanta com o HP cheio). Os dois
 primeiros só se compram na **loja do saguão do Planalto**
 (`LOJAS.planalto`, como a do Indigo Plateau): o Planalto não é cidade,
 então a porta sai sem precisar achar, do lado do Centro
-(`afazeresDoLocal`). O Max Revive loja nenhuma vende, como nos jogos:
-vasculhar raro no Caminho da Vitória e nas Seafoam, presente de quem é
-de confiança no PokéNav e a final do Torneio Aberto (1) e da
-Conferência (2). Remédio em quem não precisa (HP cheio, de pé) não sai
+(`afazeresDoLocal`). O Max Revive loja nenhuma vende antes do título,
+como nos jogos: vasculhar raro no Caminho da Vitória e nas Seafoam,
+presente de quem é de confiança no PokéNav e a final do Torneio Aberto
+(1) e da Conferência (2). Depois do título, a loja do saguão abre a
+**prateleira do Campeão** (`ESTOQUE_DO_CAMPEAO`, `PRECO_DO_CAMPEAO`,
+`ehCampeao`, em `mercado.js`): o Max Revive a 9.000 ₽ e o PP Up — foi
+o relatório da jogada que pediu, porque o robô das Ilhas passava de
+140.000 ₽ sem ter em que gastar. A diária da pousada da Ilha Sete
+(`Sevii.diaria`, `DIARIA_DA_POUSADA`) é o outro lugar onde esse
+dinheiro vira alguma coisa. Remédio em quem não precisa (HP cheio, de pé) não sai
 da mochila, e na luta o item recusado não gasta a vez (`Batalha.acao`
 confere a conta do item antes e depois). Medido no `sim-elite.js`: o
 Max Potion quase não muda a ala (no nível 60 o HP vai de 10 a 14, e a
@@ -1615,6 +1657,17 @@ seguinte. Quem tem `numero` vira contato do PokéNav na primeira derrota
 Nome de treinador de estrada sai do sorteio de nomes (`NOMES_DA_HISTORIA`) e
 ganha rosto pela classe (`arq`).
 
+**Depois do fim a estrada ganha um quinto escalão** (`ESCALOES_ESTRADA`
+com `depoisDoFim`, `estradaDepoisDoFim`): com seis insígnias ou mais e
+a história fechada (`d.depoisDoFim`), quem já te parou volta uma vez,
+com o time do escalão de cima e um Pokémon a mais (`TAM_ESTRADA[4]`),
+`ACIMA_DEPOIS` (−4) abaixo da média dos seus três mais fortes
+(`nivelDeReferencia`), e vencido ali não te para mais. Foi o relatório
+da jogada que pediu: com o time no 60, a estrada parava no 38 e a luta
+não acabava (7 das 72 lutas de um robô no pós-jogo passaram de 30
+turnos). O desafiante do seu ginásio continua no escalão das insígnias
+dele (`Defesa.linhasDe` não passa do quarto).
+
 **O nome é o nome: a classe não entra nele.** Foi pedido assim, depois
 de "Garota Reli tem cinco insígnias": "o nome 'Garota' não precisa
 aparecer no nome". Nem no anúncio da luta ("Sally quer lutar!"), nem no
@@ -1682,10 +1735,18 @@ antes da hora, leva até a porta abrir (`Exploracao.esperar`). Sem isso
 quem esperava ao meio-dia de quinta ia direto pras 18h, e um robô
 esperou 513 vezes em Cinnabar.
 
-O líder também acompanha a estrada: `pisoDoGinasio()` põe o time no
+O líder também acompanha a estrada: `pisoDoGinasio(g)` põe o time no
 mínimo em `nivelArea` do capítulo atual − `ABAIXO_DA_AREA` (8). Sem
 isso, quem deixava Misty pra depois achava ela no 17 num capítulo de
-área 30. Ginásio se desafia na porta, na cidade (`Cidade.ginasio`); a
+área 30. A Erika e o Blaine têm o piso a 4 (`abaixoDaArea` no ginásio)
+e um Pokémon a mais no escalão do meio: eles costumam cair em capítulo
+de área bem acima do time das insígnias deles (o 8, de área 30, com o
+time de três; o 16, de área 52, com o de cinco) e saíam de graça. O
+relatório da jogada pediu subir a dificuldade em 1 ou 2, e isso não
+mexeu em nada (o piso manda); o piso mais alto e o Pokémon a mais
+também quase não mexem na vitória (99% → 97% e 100% → 100% no nível
+da área: o tipo pesa mais que o nível, e os dois perdem pro que a
+jornada junta), mas a luta custa mais (1,2 → 1,6 e 1,5 → 2,2 caídos). Ginásio se desafia na porta, na cidade (`Cidade.ginasio`); a
 lista de ginásios não existe mais e não volta.
 
 E não corre na frente dela: `tetoDoGinasio()` põe o time no máximo no
@@ -1992,13 +2053,26 @@ posto da Elite pede. Só o poço marcava, e quem passava as quatro e caía
 no Red ficava sem a cadeira. `node ferramentas/sim-elite.js` mede a ala
 inteira (até que porta o time chega, pelo nível e pela mochila) e
 `SOZINHA=1`, cada porta por si: no nível da primeira porta, cada uma
-sozinha vai de 62% a 90% e o Red fica em 35%, e as quatro seguidas,
-sem cura no meio, de 0% a 1% (6% com o time 5 acima e a mochila
-cheia). `ENTRE=` mede o que a ala daria entre as portas (`folego`,
-`metade`, `tudo`): só a cura inteira muda a conta (34% a 38%), porque
-o time acaba por quem cai, não pelo HP. Pelo mesmo motivo o que pesa
-na mochila é o Revive: com trinta (`MOCHILA=farta`), as quatro saem em
-19% no nível e 44% com o time 5 acima. O conselheiro da quarta rodada,
+sozinha vai de 61% a 85% e o Red fica em 27% (42% com o time 5 acima).
+
+**O corredor da ala** (`levantarNoCorredor` e `curarAntesDoCampeao`, em
+`liga.js`, chamados no `resultadoElite`): entre uma porta e outra a
+máquina da ala levanta quem caiu, com metade do HP, e devolve a Vontade
+de todo mundo; quem ficou de pé continua como está, e morto não
+levanta. Antes do salão do Campeão a sala do Lance cura o time inteiro
+("Cura os seus"), e o Red senta dois acima do Lance (68; era 72, e o
+ás dele saía no 79). Foi o relatório da jogada que pediu: sem o
+corredor, as quatro seguidas saíam de 0% a 1% no nível da primeira
+porta e 5% com o time 5 acima e a mochila de quem se preparou (6
+Revives, 12 Hyper Potions), e ninguém vencia o Red. Hoje, no padrão do
+`sim-elite.js` (que é o do jogo; `ENTRE=` e `ANTES_DO_RED=nada` medem
+as outras regras e `RED=` o nível dele): com o time 5 acima e a
+mochila preparada, 49% passam as quatro e 27% vencem o Red; no nível
+da porta, 22% e 12%; com a mochila curta do robô (2 Revives, 4 Hyper
+Potions), de 0% a 9%, porque quem fica de pé sem poção chega na
+terceira porta pela metade. O que pesa ainda é a mochila: com trinta
+Revives (`MOCHILA=farta`), as quatro saíam em 19% no nível e 44% com o
+time 5 acima, sem o corredor. O conselheiro da quarta rodada,
 o único robô que passou as quatro, chegou com mais de cem, juntados de
 presente, achado e missão; os outros chegavam com uns dez e nenhuma
 poção (o robô só compra Revive com mais de 8.000 ₽, vive com uns
@@ -2014,7 +2088,10 @@ cadeira, com a festa da cadeira e a música da Elite. Cada um tem a linha
 de quando sai da fila e de quando perde em `C26_POCO`, pelo id (o
 titular que voltou e o substituto, e a Agatha com raiva). Perder volta
 pra primeira e cura toda vez (`c21_perdeu_elite` e `c21_treinou` são
-`repetivel`, e as Hyper Potion vêm uma vez só). Já foi uma luta só de
+`repetivel`, e as Hyper Potion vêm uma vez só). Entre uma cadeira e
+outra o intervalo é o do corredor da ala (`c26_intervalo`, pelo
+`levantarNoCorredor`), pela mão do velho da borda, que desce uma caixa
+de Revive pela corda. Já foi uma luta só de
 três Pokémon em nível fixo, que o texto chamava de "quatro times
 seguidos", e o título dali não dava a Pokédex Nacional: como a ala
 fecha pra quem é Campeão, quem ganhava no poço ficava sem Johto pra
@@ -3281,7 +3358,11 @@ casa saía sem, e ganha o uid na carga pela história dele
 parentesco (`retratoDaCasa()`, de `RETRATO_DA_CASA`), e o contato da casa
 no PokéNav também. O rosto não sai do nome porque o nome é de quem joga:
 irmão que se chama Bruno ganhava o rosto do Bruno da Elite, e o sorteio
-já deu Bruno e Otto (o rival) pra casa. Os rostos de `RETRATO_DA_CASA`
+já deu Bruno e Otto (o rival) pra casa. O rosto é de quem está numa
+despedida: a avó era a turista das sacolas (`touristf2`), que lia como
+piada, e hoje é a senhora de chapéu num casaco ameixa com o novelo na
+mão (`trainers/avo`, do `variar-rostos.py`), porque nenhuma senhora do
+acervo estava livre. Os rostos de `RETRATO_DA_CASA`
 são só da casa, e `NOMES_DE_CASA` não tem nome da história — o
 `chk-rostos` confere os dois.
 
@@ -3687,30 +3768,36 @@ a 38; o desenho de cada um do elenco está em `docs/SEVII.md`.
   **nível acompanha o seu mais forte** (`forteDaCopa`: o maior nível da
   folha, o banco incluído; `_inscrevendo` serve o sorteio, que monta a
   primeira luta antes da chave existir): o ás deles vem `SUBIDA_COPA`
-  (10, 8, 6 e 4 abaixo) com o `ajuste` de cada ficha, que fica entre
+  (14, 11, 7 e 4 abaixo) com o `ajuste` de cada ficha, que fica entre
   −8 e 8 pra o nível que aparece não se afastar do seu. A final é com
   tudo: só nela eles seguram o item da ficha (`ITENS_NA_COPA`) e gastam
   Vontade com a chance cheia (`VONTADE_IA_COPA`, que o
   `Veteranos.iniciarLuta` lê em `vontadeIA`), e o erro da IA desce de
-  30% a 10% (`ERRO_IA_COPA`).
+  38% a 10% (`ERRO_IA_COPA`).
 - **Foi medido no `sim-sevii.js`** com três jogadores, nos níveis 60,
   66 e 72: o ingênuo (o inicial e o mato das ilhas, golpe pelo poder),
   o da conta (`MODO=conta`, o mesmo time com o golpe pela conta de dano,
   como o robô) e o preparado (`JOGADOR=forte`: o inicial, Dragonite,
   Snorlax, Lapras, Gyarados e Alakazam, com três TMs cada). Seis contra
   seis é outro torneio: com a margem e o erro de antes, nem o preparado
-  passava de 2% de título. Hoje o preparado vai de 70% a 84% nas
-  oitavas, de 56% a 72% nas quartas, de 48% a 67% na semi e de 29% a
-  43% na final (de 6% a 17% de título); o da conta, de 46% a 53%, de
-  38% a 43%, de 32% a 45% e de 16% a 27% (1% a 3%); o ingênuo, de 32% a
-  38%, de 26% a 31%, de 20% a 28% e de 13% a 15% (perto de 0%). O
+  passava de 2% de título. Com -10/-8 e 30%/22% nas duas primeiras
+  rodadas, quatro robôs caíram nas oitavas (o último com o time
+  preparado, de 6 a 0, pra Etta), e o relatório da jogada pediu mais
+  folga e mais erro ali, com a final como estava. Hoje o preparado vai
+  de 75% a 83% nas oitavas, de 67% a 79% nas quartas, de 51% a 65% na
+  semi e de 28% a 41% na final (de 7% a 17% de título); com o golpe
+  pela conta, de 78% a 87%, de 69% a 86%, de 54% a 73% e de 29% a 46%
+  (9% a 25%); o ingênuo, de 45% a 49%, de 35% a 42%, de 23% a 31% e de
+  13% a 19% (1%). Quem chega à final e perde leva o título de Vice
+  das Ilhas (`d.copasVice`). O
   que mexe é a Vontade e o item na final, o erro da IA e a margem, nessa
   ordem; o nível sozinho pesa pouco. Cada ficha foi acertada pelo
   `--cada` com o preparado (`SO=cada`, `QUEM=`, `AJ_ELENCO=0` pra medir
   sem o acerto): o Florian, que no seis contra seis leva o Snorlax de
   Curse e o Vaporeon de Acid Armor, ficava em 3% na final, e a Petra em
-  83%. Com o acerto, as oitavas vão de 53% a 94% e a final de 14% a
-  56%. O time preparado é um só, então quem é bom contra ele (os
+  83%. Com o acerto e a folga de hoje, as oitavas vão de 71% (o
+  Florian) a 93% (a Petra e a Noa), a Etta fica em 82%, e a final vai
+  de 12% (o Magnus) a 63%. O time preparado é um só, então quem é bom contra ele (os
   fantasmas da Morwen contra quatro golpes Normais) pesa mais ali que
   num time qualquer: o acerto por pessoa dos viajantes ficou de fora.
   O jogador simulado não gasta o Dream Eater em quem está acordado (o
@@ -3768,7 +3855,12 @@ a 38; o desenho de cada um do elenco está em `docs/SEVII.md`.
   (`Sevii.afazeres`): o barco sem luz na Ilha Quatro, a Pokébola M. H.
   da Oona na Ilha Seis. Depois do arco, a pousada da arena, onde cada
   um do elenco senta com você uma vez por dia e conta a jornada em três
-  conversas (a ficha é o texto).
+  conversas (a ficha é o texto). Depois do arco também, a **diária**
+  (`Sevii.diaria`): uma noite na pousada por `DIARIA_DA_POUSADA`
+  (2.500 ₽), uma por dia, que acorda às sete com o time curado e
+  comido, o seu HP e a Vontade cheios e `MORAL_DA_DIARIA` (+5) de
+  moral pra cada um, pela terma. É onde o prêmio do Campeão vira
+  alguma coisa nas ilhas, como pediu o relatório da jogada.
 - Música: cada vila tem o tema dela em `CALMAS`, as brigas da gangue
   tocam radical (`FAIXA_DE_SEVII`) e o torneio, `sm-trainer` (a final,
   `spl-elite4`).
@@ -3801,7 +3893,10 @@ com o que você fez pra ter (`como`, que é memória, não dica), o que
 falta fica fechado (`???`, como a insígnia que você não viu), e "Usar no
 cartão" escolhe (`Titulos.escolher`). A primeira vitória de cada
 torneio avisa o título novo (`Titulos.aviso`, tipo `titulo`, com o
-desenho do cartão). Título novo entra em `TITULOS` com `id`, `nome`,
+desenho do cartão). Perder a final vale o de **Vice das Ilhas**
+(`vice_ilhas`, por `d.copasVice`, contado no fim da chave), que o
+relatório da jogada pediu: o título do campeão sai pra uns 7% a 25% de
+quem tenta com um time preparado. Título novo entra em `TITULOS` com `id`, `nome`,
 `tem` e `como`, e na folha de regras ("Títulos", que lê o tamanho da
 lista); o `chk-telas` abre a aba, escolhe e confere a escolha que deixou
 de valer.
@@ -3916,7 +4011,11 @@ que o projeto tem:
   `icones.js`; no celular só o desenho, com `aria-label`), e embaixo os
   chips do que se carrega (lugar, hora, HP com barrinha, Vontade,
   dinheiro, Ração). No celular os chips andam numa linha de arrastar. O
-  `.relogio` continua lá dentro pro `UI.pintarRelogio`.
+  `.relogio` continua lá dentro pro `UI.pintarRelogio`. Ele gruda no alto
+  quando a página rola, menos na luta em tela estreita (até 560 px) ou
+  baixa (até 700 px): ali ele tapava um quarto da tela e cortava a
+  mensagem do turno no iPhone SE, e na luta o Time e a Mochila do alto
+  ficam trancados.
 - **Placa do lugar**: o `.cap-cabecalho` é o letreiro de área — a arte
   do lugar (a mesma do fundo da página, pela `--cenario-lugar` que o
   `UI.pintarCenario` põe no body, na luz da hora) com a etiqueta, o

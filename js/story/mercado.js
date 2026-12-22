@@ -7,8 +7,8 @@ const PRECO_BASE = {
   'Poké Ball':200, 'Great Ball':600, 'Ultra Ball':1200,
   'Potion':300, 'Super Potion':700, 'Hyper Potion':1500,
   'Max Potion':2500, 'Full Restore':3000,
-  /* o Max Revive não se vende em loja nenhuma, como nos jogos: o preço é
-     o do balcão que compra (metade) */
+  /* o Max Revive só se vende na prateleira do Campeão (ESTOQUE_DO_CAMPEAO,
+     pelo PRECO_DO_CAMPEAO): este é o preço do balcão que compra (metade) */
   'Revive':1500, 'Max Revive':4000, 'Antidote':250, 'Full Heal':600,
   'Bandagem':400, 'Ração':200, 'Fresh Water':250, 'Cantil':500,
   'Ether':900, 'Elixir':2000, 'Boneco':700, 'Repel':400,
@@ -143,9 +143,21 @@ LOJAS.bazar_celadon = {
   itens:['Ração','Moon Stone','PP Up','Elixir','Ultra Ball','Hyper Potion','Amulet Coin','Exp. Share','Relógio','Cobertor térmico']
 };
 
+/* Depois do título, o saguão do Planalto abre a prateleira de trás pra
+   quem senta na cadeira: o Max Revive, que nenhuma outra loja vende, e o
+   PP Up, pelo preço de quem tem o prêmio do Campeão no bolso. É onde
+   esse dinheiro vira alguma coisa (os robôs passavam de 140.000 ₽ no
+   pós-jogo sem ter em que gastar). */
+const ESTOQUE_DO_CAMPEAO = {planalto: ['Max Revive', 'PP Up']};
+const PRECO_DO_CAMPEAO = {'Max Revive':9000};
+function ehCampeao(d){
+  d = d || (typeof Estado !== 'undefined' && Estado.dados);
+  return !!(d && (d.flags.campeao_de_kanto || (d.insignias || []).includes('Campeão de Kanto')));
+}
+
 function precoNaCidade(nome, idCidade){
   const L = LOJAS[idCidade];
-  const base = PRECO_BASE[nome] || 500;
+  const base = (ESTOQUE_DO_CAMPEAO[idCidade] && PRECO_DO_CAMPEAO[nome]) || PRECO_BASE[nome] || 500;
   const m = L ? L.mult : 1;
   /* crachá tem convênio: quem tem posto paga menos */
   const c = (typeof Cargos !== 'undefined') ? Cargos.desconto() : 1;
@@ -168,6 +180,8 @@ function catalogoDaCidade(idCidade){
   let itens = L.itens;
   if (typeof dexNacional === 'function' && dexNacional() && ESTOQUE_NACIONAL[idCidade])
     itens = itens.concat(ESTOQUE_NACIONAL[idCidade].filter(n => !itens.includes(n)));
+  if (ESTOQUE_DO_CAMPEAO[idCidade] && ehCampeao())
+    itens = itens.concat(ESTOQUE_DO_CAMPEAO[idCidade].filter(n => !itens.includes(n)));
   return itens.map(n => [n, precoNaCidade(n, idCidade)]);
 }
 

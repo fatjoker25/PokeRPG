@@ -20,6 +20,8 @@ const TITULOS = [
    como:d => `Levou a chave do Torneio Aberto ${Titulos.vezes(d.torneiosVencidos)}.`},
   {id:'conferencia', nome:'{Campeão|Campeã} da Conferência', tem:d => (d.conferenciasVencidas || 0) > 0,
    como:d => `Levou a chave da Conferência do Planalto Indigo ${Titulos.vezes(d.conferenciasVencidas)}.`},
+  {id:'vice_ilhas', nome:'Vice das Ilhas', tem:d => (d.copasVice || 0) > 0,
+   como:d => `Chegou à final do Torneio das Ilhas e saiu dela com a prata, ${Titulos.vezes(d.copasVice)}.`},
   {id:'ilhas', nome:'{Campeão|Campeã} das Ilhas',
    tem:d => (d.copasVencidas || 0) > 0 || !!(d.flags && d.flags.sv_campeao_das_ilhas),
    como:d => `Levou a chave do Torneio das Ilhas, na Ilha Sete, ${Titulos.vezes(d.copasVencidas || 1)}.`}

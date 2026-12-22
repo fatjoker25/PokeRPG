@@ -132,6 +132,7 @@ const ELITE4 = [
         ? `"Faz meses que ninguém chegava aqui." Ele se vira. "{O senhor|A senhora} passou pelas quatro portas${Titulares.todosVoltaram(d) ? ', com as quatro defendidas por quem é dono delas' : ''}. Nada que passa por mim é sorte."`
         : '"Desde que os outros três pararam de vir, {o senhor|a senhora} é {o primeiro|a primeira} que chega aqui." Ele se vira. "E {o primeiro|a primeira} que me vence nesta sala."',
     'Ele vai até a parede do fundo e aperta um botão que você não tinha visto, e o que você achou que fosse parede começa a abrir.',
+    '"Cura os seus." Ele aponta uma máquina embutida na parede, do lado do botão. "Do outro lado, ninguém para a luta pra você respirar."',
     '"A cadeira do Campeão está vaga no papel faz dois anos." Ele segura a porta. "No papel."',
     '"Vai. Quem atravessa esta porta não volta a ser desafiante."'
   ],
@@ -164,8 +165,10 @@ function lanceSobreOsOutros(d){
 }
 
 /* ── O CAMPEÃO ─────────────────────────────────────────── */
+/* O Red senta dois acima do Lance (era seis: o ás dele saía no 79, contra
+   o 72 do Dragonite). Quem decide a ala é o corredor (levantarNoCorredor). */
 const CAMPEAO = {
-  id:'red', nome:'Red', nivelBase:72,
+  id:'red', nome:'Red', nivelBase:68,
   especies:[25, 143, 131, 3, 6, 9],       // Pikachu, Snorlax, Lapras, Venusaur, Charizard, Blastoise
   apelidos:{25:'Pika'},
   intro:d=>[
@@ -209,6 +212,30 @@ const CAMPEAO = {
     'Não é expulsão. É "volta".'
   ]
 };
+
+/* Entre uma porta e outra, a máquina do corredor da ala levanta quem
+   caiu, com metade do HP, e devolve a Vontade a todo mundo; quem ficou de
+   pé continua como está, e morto não levanta. Antes do salão do Campeão,
+   a máquina da sala do Lance cura o time inteiro. Sem isso a ala era uma
+   parede: no nível da primeira porta + 5, com a mochila de quem se
+   preparou (6 Revives, 12 Hyper Potions), 5% passavam as quatro e
+   ninguém vencia o Red; com o corredor, o Red no 68 e a cura antes dele,
+   53% e 34%. Com a mochila curta do robô (2 Revives), 0% → 8% e 5%
+   (sim-elite.js, ENTRE=levanta2 ANTES_DO_RED=tudo RED=68). O poço do
+   capítulo 26 tem o mesmo intervalo, pela mão do velho da borda. */
+function levantarNoCorredor(d){
+  d = d || Estado.dados;
+  let n = 0;
+  for (const p of d.time){
+    if (p.morto) continue;
+    if (p.hp <= 0){ p.hp = Math.max(1, Math.floor(p.hpMax / 2)); n++; }
+    p.vontade = vontadeMaxDe(p);
+  }
+  return n;
+}
+function curarAntesDoCampeao(d){
+  (d || Estado.dados).time.forEach(p => { if (!p.morto) curarTotal(p); });
+}
 
 /* O time de quem senta numa cadeira da Elite, o mesmo na ala e no poço
    do capítulo 26: um nível a mais por Pokémon a partir da base, e o ás

@@ -1817,7 +1817,7 @@ const UI = {
     if (/confia mais em você|te olha diferente/.test(t)) return svgIcone('doar');
     const POR_TIPO = {intuicao:'lua', item:'itens', rep:'liga', cura:'cura', dano:'alerta', perigo:'alerta', gameover:'alerta',
       morte:'luto', pokemon:'bola', insignia:'ginasio', mundo:'mundo', liga:'liga', lei:'patrulha', natureza:'olho',
-      pokedex:'pokedex', evolucao:'brilho', rival:'lutar', nav:'telefone', tarefa:'exclama', titulo:'cartao'};
+      pokedex:'pokedex', evolucao:'brilho', rival:'lutar', nav:'telefone', tarefa:'exclama', titulo:'cartao', moral:'doar'};
     return svgIcone(POR_TIPO[a.tipo] || 'info');
   },
 
@@ -6070,6 +6070,7 @@ const UI = {
     }).join('');
     this.modal('Diário de campanha', `
       <h3>Onde você está</h3><div class="diario-agora">${resumo}</div>
+      ${typeof Sabe !== 'undefined' ? Sabe.html() : ''}
       <h3>O que aconteceu</h3>
       ${log.length ? `<ol class="diario-lista">${log.map(l=>`<li><span class="dl-quando">${this.esc(capituloCurto(l.cap))} · dia ${l.dia}</span><span class="dl-texto">${this.esc(l.texto)}</span></li>`).join('')}</ol>`
                    : '<p class="nada">Nada registrado ainda.</p>'}`, false, 'diario');
@@ -6278,7 +6279,7 @@ const UI = {
       ${L('Gostos', `até ${GOSTOS_MAX} coisas de que você gosta e ${DESGOSTOS_MAX} de que não gosta, entre lugares, tipos de Pokémon e uma espécie · a mesma coisa não fica nas duas listas · o que cada uma faz está em Objetivo e gostos`)}
       ${L('Aparência', 'a foto do cartão, entre as do seu gênero · na Customização, uma aba por parte (cabelo, olhos, pele, camisa, calça, sapatos e detalhes), cada uma com a cor Padrão, a do desenho, e as outras · o desenho é sempre o mesmo, só a cor muda, e só na foto escolhida · parte que a foto não mostra (olho atrás dos óculos, pé descalço) não tem cor · a mochila que a foto carrega (a da mochileira, a do viajante) sai na cor da bolsa que você carrega · tudo menos a pele vira a descrição que os outros fazem de você quando precisam, peça por peça, com a bolsa que você carrega no fim (a da inscrição até comprar outra) · sem foto, a descrição fica vaga · nada disso mexe em regra')}
       ${L('Mochila e cartão', 'a cor da mochila na tela, na foto e na sua descrição, até você comprar outra bolsa: aí vale a que você carrega · a cor do Cartão de Treinador · a foto vai no cartão e na Ficha · nada disso mexe em regra')}
-      ${typeof TITULOS !== 'undefined' ? L('Títulos', `o que vai escrito embaixo do seu nome no Cartão de Treinador, escolhido na aba Títulos dele · ${TITULOS.length} títulos, e cada um vem do que você fez: o registro, o posto que você ocupa, a Liga, o Torneio Aberto, a Conferência e o Torneio das Ilhas · sem escolha, vai o posto, o Campeão de Kanto ou o registro · nada disso mexe em regra`) : ''}
+      ${typeof TITULOS !== 'undefined' ? L('Títulos', `o que vai escrito embaixo do seu nome no Cartão de Treinador, escolhido na aba Títulos dele · ${TITULOS.length} títulos, e cada um vem do que você fez: o registro, o posto que você ocupa, a Liga, o Torneio Aberto, a Conferência e o Torneio das Ilhas (chegar à final e perder já vale o de Vice das Ilhas) · sem escolha, vai o posto, o Campeão de Kanto ou o registro · nada disso mexe em regra`) : ''}
       ${L('Gênero', 'o texto inteiro concorda com ele — narração, tratamento, cargo e título')}
       ${L('Quem fica em casa', 'a voz que te acorda e o primeiro número do PokéNav · o parentesco decide como a história fala dessa pessoa · o que ficar em branco é sorteado combinando nome e parentesco')}
       ${L('Inicial clássico', 'nasceu em Pallet: o Professor entrega na rua, na manhã da saída · fora de Pallet: a perua do laboratório, uma vez por mês')}
@@ -6752,6 +6753,7 @@ const UI = {
       <div class="linha"><span class="k">Nível</span><span class="v">o maior entre o do escalão (5, 14, 24 e 34, +2 por insígnia além do mínimo) e o do lugar − 4 · o time inteiro cabe em 2 níveis, o último no topo · alguns treinadores vêm mais pesados</span></div>
       <div class="linha"><span class="k">Forma</span><span class="v">o nível escolhe: o mesmo treinador leva Pidgey no começo e Pidgeot no fim · quem evolui por pedra só aparece a partir do nível 30, por troca ou amizade a partir do 36</span></div>
       <div class="linha"><span class="k">Vencido</span><span class="v">não te para de novo até você subir de escalão · aí volta com o time novo</span></div>
+      <div class="linha"><span class="k">Depois do fim</span><span class="v">com a história fechada, a estrada ganha um quinto escalão: quem já te parou volta uma vez, com o time do escalão de cima e um Pokémon a mais, ${-ACIMA_DEPOIS} níveis abaixo da média dos seus três mais fortes (nunca abaixo do que o lugar pede) · vencido ali, não te para mais</span></div>
       <div class="linha"><span class="k">Ir atrás</span><span class="v">na rota, dá pra procurar quem ainda não lutou com você neste escalão</span></div>
       <div class="linha"><span class="k">Fuga</span><span class="v">não existe: na estrada, quem cruza o olhar luta</span></div>
 
@@ -6772,9 +6774,10 @@ const UI = {
 
       <h3>Elite dos Quatro</h3>
       <div class="linha"><span class="k">Quem entra</span><span class="v">quem tem as 8 insígnias · quatro salas seguidas, sem Centro Pokémon entre elas · perdeu uma, a ala recomeça da primeira porta</span></div>
+      <div class="linha"><span class="k">O corredor</span><span class="v">entre uma porta e outra, a máquina da ala levanta quem caiu, com metade do HP, e devolve a Vontade de todo mundo · quem ficou de pé continua com o HP e a condição que tinha · morto não levanta · antes do salão do Campeão, a sala do Lance cura o time inteiro</span></div>
       <div class="linha"><span class="k">Vencer a Elite</span><span class="v">passar as quatro portas numa ala só, ganhando ou perdendo do Campeão depois · é o que o posto da Elite dos Quatro pede, além de uma porta sem o dono de volta</span></div>
       <div class="linha"><span class="k">Nível</span><span class="v">o de cada porta, um a mais por Pokémon do time, e o último 2 acima disso · a quarta porta é sempre a mais alta</span></div>
-      <div class="linha"><span class="k">Fora da ala</span><span class="v">quando a história leva a Elite pra outro lugar, são as mesmas quatro cadeiras, com os mesmos times e a mesma regra: uma depois da outra, sem cura no meio, e perder de uma volta pra primeira · vencer as quatro ali dá a cadeira do Campeão, com o mesmo prêmio da ala</span></div>
+      <div class="linha"><span class="k">Fora da ala</span><span class="v">quando a história leva a Elite pra outro lugar, são as mesmas quatro cadeiras, com os mesmos times e a mesma regra: uma depois da outra, com o mesmo intervalo do corredor, e perder de uma volta pra primeira · vencer as quatro ali dá a cadeira do Campeão, com o mesmo prêmio da ala</span></div>
       <div class="linha"><span class="k">Os titulares</span><span class="v">Lorelei, Bruno e Agatha estão em casa desde antes do capítulo 17, cada um na sua cidade · quem senta na cadeira de cada um conta onde, ganhando ou perdendo, e a cidade também conta, pra quem anda e conversa</span></div>
       <div class="linha"><span class="k">Voltar ou não</span><span class="v">cada titular pesa uma coisa que você fez antes, na cidade dele, e o resto se decide na visita: o que você diz, o que você faz e, às vezes, um teste · o jogo não diz o que cada um pesa</span></div>
       <div class="linha"><span class="k">A visita</span><span class="v">abre depois do capítulo 17, pra quem sabe onde a pessoa está, e só até a cadeira do Campeão · ir embora sem decidir deixa a porta pra outro dia; o que se decide nela não se desfaz</span></div>
@@ -6906,6 +6909,8 @@ const UI = {
       <p class="sussurro">Consertar a calha da vizinha é uma coisa boa e não é notícia. Reputação é o que Kanto conta sobre você, então só muda de degrau o que foi grande o bastante para ser contado — ou o que aconteceu na frente de quem conta. Cada capítulo tem um teto: fazer tudo o que dá num capítulo rende mais que fazer metade, mas não rende o dobro, porque Kanto só fala de você na medida em que te viu. Ginásio, Liga e o que a cidade inteira viu passam por cima do teto — isso é notícia em qualquer altura. Os dois eixos se pagam: enquanto você deve de um lado, o que você faz do outro serve primeiro para quitar.</p>
 
       <h3>O que você sabe</h3>
+      <div class="linha"><span class="k">No Diário</span><span class="v">o quadro "O que você sabe" junta o que voltou de um capítulo pro outro (o mesmo endereço, o mesmo nome, a mesma palavra num papel daqui e num de lá), com a linha do diário de cada vez que você viu · aparece quando a coisa já passou por dois capítulos, com até ${porExtensoF(PISTAS_POR_CAPITULO)} linhas de cada um · só entra o que você viu, e o quadro não diz o que aquilo quer dizer</span></div>
+      <div class="linha"><span class="k">Depois de um capítulo pesado</span><span class="v">o seguinte abre com um Pokémon de Kanto por perto, fazendo o que faz · a espécie entra como vista na Pokédex</span></div>
       <div class="linha"><span class="k">Espécie não catalogada</span><span class="v">aparece como ???</span></div>
       <div class="linha"><span class="k">Troca</span><span class="v">cada pessoa troca uma vez só, e o que ela oferece é dela · depois passa o número, pra você ligar e perguntar do que foi com ela</span></div>
       <div class="linha"><span class="k">Troca que completa</span><span class="v">Kadabra, Machoke, Graveler e Haunter só evoluem numa troca · quem te entrega um deles numa troca entrega já evoluído</span></div>
@@ -6991,7 +6996,7 @@ const UI = {
       <div class="linha"><span class="k">Compra</span><span class="v">a loja pergunta quantos antes de cobrar, até o que o dinheiro paga (99 no máximo) · ferramenta que não gasta, mapa e mochila se compram uma vez só</span></div>
       <div class="linha"><span class="k">Como nos jogos</span><span class="v">Poké Ball e Potion desde Viridian · Repel a partir de Cerulean · Super Potion a partir de Vermilion · Great Ball e Revive a partir de Lavender e Celadon · Ultra Ball em Fuchsia e Cinnabar · Full Heal em Fuchsia, Saffron e Cinnabar · Hyper Potion em Saffron e Cinnabar · Full Restore e Max Potion só no saguão do Planalto, como no Indigo Plateau</span></div>
       <div class="linha"><span class="k">Remédios</span><span class="v">Potion +2 de HP · Super Potion +4 · Hyper Potion +14 · Max Potion, todo o HP · Full Restore, todo o HP e qualquer condição · Revive levanta quem desmaiou com metade do HP · Max Revive levanta com o HP cheio · Full Heal tira qualquer condição, o Antidote só veneno · em quem não precisa (HP cheio, de pé) o remédio não sai da mochila e, na luta, não gasta a vez</span></div>
-      <div class="linha"><span class="k">Max Revive</span><span class="v">loja nenhuma vende, como nos jogos · sai do vasculhar no Caminho da Vitória e nas Seafoam, raro · de presente de quem é de confiança no PokéNav · na final do Torneio Aberto (1) e da Conferência (2) · o balcão compra por ${fmtDin(Math.round(PRECO_BASE['Max Revive'] / 2))} ₽</span></div>
+      <div class="linha"><span class="k">Max Revive</span><span class="v">antes do título, loja nenhuma vende · sai do vasculhar no Caminho da Vitória e nas Seafoam, raro · de presente de quem é de confiança no PokéNav · na final do Torneio Aberto (1) e da Conferência (2) · depois do título, a loja do saguão do Planalto abre a prateleira do Campeão: Max Revive a ${fmtDin(PRECO_DO_CAMPEAO['Max Revive'])} ₽ e PP Up · o balcão compra por ${fmtDin(Math.round(PRECO_BASE['Max Revive'] / 2))} ₽</span></div>
       <div class="linha"><span class="k">Preço</span><span class="v">base × o multiplicador da cidade</span></div>
       <div class="linha"><span class="k">Mais barato</span><span class="v">Celadon (0,85×) e o cais de Vermilion (0,9×)</span></div>
       <div class="linha"><span class="k">Mais caro</span><span class="v">Saffron (1,3×) e Cinnabar (1,25×)</span></div>
@@ -7086,6 +7091,7 @@ const UI = {
       <div class="linha"><span class="k">Prêmio do torneio</span><span class="v">${PREMIO_COPA.map(r => fmtDin(r.dinheiro)).join(', ')} ₽, com itens · perdendo, 20% do prêmio da rodada · a reputação da semifinal e da final vem só na primeira vez · o primeiro título vem com o Troféu das Ilhas, e a primeira final, com o que mais as ilhas tiverem pra te dar</span></div>
       <div class="linha"><span class="k">Depois do arco</span><span class="v">quem veio de Johto e de Hoenn fica ${porExtenso(ESTADIA_DO_ELENCO)} dias depois da final, e na pousada da arena cada um senta com você uma vez por dia e conta mais a cada noite, em três conversas · a sua rival das ilhas, se você tiver uma, fica no cais da Ilha Um, uma vez por semana</span></div>
       <div class="linha"><span class="k">Quem vai embora</span><span class="v">no fim dessa semana o S.S. Anne passa na Ilha Um e leva quem veio de longe · quem te conhece e não tem nada contra você deixa o número no PokéNav, no cais ou, se você não foi, num envelope no balcão da pousada · quem nunca falou com você embarca sem saber quem você é · o que cada um sabe de você vai junto</span></div>
+      <div class="linha"><span class="k">A diária da pousada</span><span class="v">depois do arco, uma noite na pousada da arena custa ${fmtDin(DIARIA_DA_POUSADA)} ₽ · acorda às sete, com o time curado e comido e o seu HP e a sua Vontade cheios · a terma dá +${MORAL_DA_DIARIA} de moral a cada um · uma noite por dia</span></div>
       <div class="linha"><span class="k">O domingo depois</span><span class="v">com o elenco fora, a chave é de quem atravessa de Kanto na balsa, do Magnus e da sua rival das ilhas, se ela estiver livre · quem vem de Kanto traz o time dele, não uma ficha montada, e por isso o ás vem ${AJUSTE_VIAJANTE} níveis acima da conta de cada rodada · a folha, o erro e o prêmio são os mesmos</span></div>
 
       <h3>O que o crachá muda na história</h3>

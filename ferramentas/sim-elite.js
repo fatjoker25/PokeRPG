@@ -18,7 +18,10 @@
          SOZINHA=1 node ferramentas/sim-elite.js 200   (cada porta por si)
          DIFICULDADE=facil node ferramentas/sim-elite.js
          ENTRE=metade node ferramentas/sim-elite.js     (o que a ala dá
-           entre as portas: nada, folego, metade ou tudo)
+           entre as portas: jogo, o padrão, que é o corredor do jogo;
+           nada, folego, metade, levanta, levanta2, meio ou tudo)
+         ANTES_DO_RED=nada  (sem a cura da sala do Lance)
+         RED=72             (o nível base do Campeão só na medição)
    ============================================================ */
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const raiz = path.resolve(__dirname, '..');
@@ -89,11 +92,24 @@ const MOCHILAS = {
    nada (só a mochila, a ala de hoje), folego (a Vontade volta),
    metade (a Vontade volta, a condição sai e o HP sobe metade do que
    falta, sem levantar quem caiu) e tudo (como um Centro) */
-const ENTRE = process.env.ENTRE || 'nada';
+/* sem ENTRE, é o do jogo: o corredor (levantarNoCorredor) e a cura antes
+   do Campeão (curarAntesDoCampeao) */
+const ENTRE = process.env.ENTRE || 'jogo';
+/* RED= o nível base do Campeão, pra medir sem mexer no jogo */
+if (process.env.RED) CAMPEAO.nivelBase = +process.env.RED;
 function descanso(time){
   if (ENTRE === 'nada') return;
+  if (ENTRE === 'jogo'){ levantarNoCorredor(); return; }
   for (const p of time){
     if (ENTRE === 'tudo'){ curarTotal(p); continue; }
+    /* levanta: quem caiu volta com um quarto do HP e a Vontade cheia,
+       a condição fica (a sala de espera da ala, se ela existisse) */
+    if (ENTRE === 'levanta' || ENTRE === 'levanta2' || ENTRE === 'meio'){
+      if (p.hp <= 0) p.hp = Math.max(1, Math.floor(p.hpMax / (ENTRE === 'levanta2' ? 2 : 4)));
+      else if (ENTRE === 'meio') p.hp = Math.min(p.hpMax, p.hp + Math.ceil((p.hpMax - p.hp) / 2));
+      p.vontade = vontadeMaxDe(p);
+      continue;
+    }
     if (p.hp <= 0) continue;
     p.vontade = vontadeMaxDe(p);
     if (ENTRE === 'metade'){ p.status = null; p.hp = Math.min(p.hpMax, p.hp + Math.ceil((p.hpMax - p.hp) / 2)); }
@@ -134,12 +150,14 @@ function lutar(meuTime, alvo){
   return !!(Batalha.fim && Batalha.fim.resultado === 'vitoria');
 }
 /* uma ala inteira: devolve quantas portas passou (5 = Campeão) */
+/* ANTES_DO_RED=tudo: o time chega curado ao salão do Campeão */
 function ala(nivel, mochila){
   const time = timeJogador(nivel), m = Object.assign({}, MOCHILAS[mochila]);
   for (let i = 0; i < 5; i++){
     const alvo = i < 4 ? Titulares.membro(i) : CAMPEAO;
     if (!lutar(time, alvo)) return i;
-    entrePortas(time, m);
+    if (i === 3 && (process.env.ANTES_DO_RED === 'tudo' || (ENTRE === 'jogo' && process.env.ANTES_DO_RED !== 'nada'))) curarAntesDoCampeao();
+    else entrePortas(time, m);
   }
   return 5;
 }

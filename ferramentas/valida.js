@@ -82,5 +82,12 @@ listasDeEvento.forEach(ev=>{ if(!ev) return; repAninhado(ev.ef, `evento ${ev.id}
     });
   });
 }
+/* o quadro "O que você sabe" (sabe.js) lê a linha de diário de cada cena
+   que ele lista: a cena tem que existir no capítulo dito e ter registrar */
+if (typeof FIOS_DA_JORNADA !== 'undefined') for (const f of FIOS_DA_JORNADA) for (const [n, id] of f.cenas){
+  const cap = CAPITULOS.find(c => c.num === n), cena = cap && cap.cenas[id];
+  if (!cena) erros.push(`sabe.js ${f.id}: a cena ${id} não está no capítulo ${n}`);
+  else if (!(cena.ef && cena.ef.registrar)) erros.push(`sabe.js ${f.id}: a cena ${n}:${id} não tem registrar`);
+}
 console.log(`Total: ${CAPITULOS.length} capítulos | ${cenas} cenas | ${escolhas} escolhas`);
 console.log(erros.length? 'ERROS: '+erros.join(' ; ') : 'ERROS: nenhum');

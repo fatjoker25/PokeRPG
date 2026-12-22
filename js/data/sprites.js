@@ -93,11 +93,15 @@ function caminhoSprite(dexId, vista, shiny){
 
 /* A GIF animada de Black/White, ou null quando ela não vai carregar:
    no arquivo único só existe o que foi embutido, e pedir o resto seria
-   um erro de rede por Pokémon antes de cair na arte parada. */
+   um erro de rede por Pokémon antes de cair na arte parada. O artefato
+   publicado é a exceção (SPRITES_ANI_AO_LADO, do build.py): as GIFs não
+   cabem no teto de 16 MB da página e vão como arquivos do lado dela, no
+   mesmo caminho da pasta, e cada uma carrega quando aparece. */
 function caminhoSpriteAni(dexId, vista, shiny){
   if (vista !== 'frente' && vista !== 'costas') return null;
   const rel = SPRITES_BASE + SPRITES_PASTA[vista + 'Ani' + (shiny ? 'Shiny' : '')] + dexId + '.gif';
-  if (Object.keys(SPRITES_EMBUTIDOS).length) return SPRITES_EMBUTIDOS[rel] || null;
+  if (Object.keys(SPRITES_EMBUTIDOS).length)
+    return SPRITES_EMBUTIDOS[rel] || (typeof SPRITES_ANI_AO_LADO !== 'undefined' && SPRITES_ANI_AO_LADO ? rel : null);
   return rel;
 }
 

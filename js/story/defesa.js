@@ -498,7 +498,8 @@ const Defesa = {
      se faltar, o que ele tinha antes e depois, do mais fraco pro mais
      forte (o último é o ás) */
   linhasDe(t, n){
-    const k = escalaoEstradaDe(n), tm = t.times || [];
+    /* as insígnias são de quem desafia: o escalão de depois do fim é seu */
+    const k = Math.min(3, escalaoEstradaDe(n)), tm = t.times || [];
     const fontes = [tm[k] || tm[tm.length - 1] || [], t.reserva || []];
     for (let j = k - 1; j >= 0; j--) fontes.push(tm[j] || []);
     for (let j = k + 1; j < tm.length; j++) fontes.push(tm[j] || []);

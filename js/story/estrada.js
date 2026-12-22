@@ -18,8 +18,19 @@ const ESCALOES_ESTRADA = [
   {min:0, base:5},
   {min:2, base:14},
   {min:4, base:24},
-  {min:6, base:34}
+  {min:6, base:34},
+  /* depois do fim: quem anda pela estrada com o time do fim do jogo não
+     acha mais gente no 38 (a luta não acabava: 7 das 72 de um robô no
+     pós-jogo passaram de 30 turnos). O quinto escalão acompanha os seus
+     três mais fortes, ACIMA_DEPOIS abaixo deles, com o time do escalão de
+     cima e um Pokémon a mais. Quem você vence nele não te para mais. */
+  {min:6, base:34, depoisDoFim:true}
 ];
+const ACIMA_DEPOIS = -4;
+function estradaDepoisDoFim(){
+  const d = typeof Estado !== 'undefined' && Estado.dados;
+  return !!(d && d.depoisDoFim);
+}
 
 /* Quantos Pokémon cada escalão leva, no máximo. Treinador de estrada
    é um degrau abaixo do líder: ele te para sem você escolher, e uma rota
@@ -27,7 +38,7 @@ const ESCALOES_ESTRADA = [
    do jogo derrubava o time inteiro (medido: 24% de vitória no Caminho
    da Vitória com time de seis no nível da rota). Quem tem dif 3 (os do
    Caminho da Vitória) leva um a mais. */
-const TAM_ESTRADA = [2, 3, 3, 3];
+const TAM_ESTRADA = [2, 3, 3, 3, 4];
 
 /* chance, em %, de um treinador da rota te parar em cada situação */
 const CHANCE_TREINADOR = {chegar:30, procurar:20, vasculhar:22, treinar:25, esperar:15};
@@ -36,7 +47,9 @@ const CHANCE_SELVAGEM_SURGE = {vasculhar:15, treinar:12, acampar:18, pescar:0, e
 
 function escalaoEstradaDe(n){
   let i = 0;
-  ESCALOES_ESTRADA.forEach((e, k) => { if (n >= e.min) i = k; });
+  ESCALOES_ESTRADA.forEach((e, k) => { if (n >= e.min && !e.depoisDoFim) i = k; });
+  /* com seis insígnias ou mais e a história fechada, o quinto */
+  if (i === 3 && estradaDepoisDoFim()) i = 4;
   return i;
 }
 
@@ -71,7 +84,9 @@ function timeEstrada(t, nForcado, extra){
   const k = escalaoEstradaDe(n);
   const esc = ESCALOES_ESTRADA[k];
   const L = LOCAIS[t.local] || {nivel:5};
-  const base = Math.max(esc.base + (n - esc.min) * 2, L.nivel - 4) + (t.dif || 0) + (extra || 0);
+  const base = esc.depoisDoFim
+    ? Math.max(esc.base + (n - esc.min) * 2, L.nivel - 4, nivelDeReferencia() + ACIMA_DEPOIS) + (t.dif || 0) + (extra || 0)
+    : Math.max(esc.base + (n - esc.min) * 2, L.nivel - 4) + (t.dif || 0) + (extra || 0);
 
   let especies = (t.times[k] || t.times[t.times.length - 1]).slice();
   /* o time fica com os últimos da lista, que é onde mora o forte */
@@ -89,7 +104,7 @@ function timeEstrada(t, nForcado, extra){
     const ultimo = i === especies.length - 1;
     /* o time inteiro cabe em dois níveis: do base ao base + 2, no último */
     const passo = especies.length > 1 ? Math.round(i * 2 / (especies.length - 1)) : 0;
-    const nv = Math.max(3, Math.min(70, base + passo + Dados.entre(-1, 0)));
+    const nv = Math.max(3, Math.min(esc.depoisDoFim ? 90 : 70, base + passo + Dados.entre(-1, 0)));
     /* a lista pede a linha, o nível escolhe a forma: Pidgey no escalão
        de baixo, Pidgeot no de cima, pela mesma entrada */
     let forma = formaDaEstrada(finalDaLinha(dex), nv);

@@ -37,6 +37,12 @@ const ESQUELETO_ANTES = '<!doctype html><html><head><meta charset="utf-8">'
   + 'img{max-width:100%}[hidden]{display:none!important}</style></head><body>';
 const PAGINA = path.join(SAIDA, 'publicado.html');
 fs.writeFileSync(PAGINA, ESQUELETO_ANTES + fs.readFileSync(ARTEFATO, 'utf8') + '</body></html>');
+/* a publicação leva as GIFs da luta como arquivos do lado da página
+   (SPRITES_ANI_AO_LADO, no build.py): aqui também, pelo mesmo caminho */
+try {
+  const ao_lado = path.join(SAIDA, 'sprites_nds');
+  if (!fs.existsSync(ao_lado)) fs.symlinkSync(path.resolve(__dirname, '..', 'sprites_nds'), ao_lado, 'dir');
+} catch (e) { console.log('sem as GIFs do lado da página: ' + e.message); }
 
 const APARELHOS = [
   ['iphone-se', devices['iPhone SE']],

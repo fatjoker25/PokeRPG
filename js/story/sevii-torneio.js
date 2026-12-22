@@ -30,8 +30,12 @@
    e quem chega com time do mato, de 0% a 3%. */
 const INSCRITOS_NA_COPA = 8;                 // quantos você inscreve, do cinto e do PC
 const TIME_NA_COPA = 6;                      // quantos lutam: seis contra seis
-const SUBIDA_COPA = [-10, -8, -6, -4];       // o ás deles, abaixo do seu mais forte, por rodada
-const ERRO_IA_COPA = [30, 22, 15, 10];       // a escolha errada de golpe, por rodada
+/* as duas primeiras rodadas com mais folga e mais erro: com -10/-8 e
+   30/22, o time preparado vencia as oitavas de 65% a 77% e quatro robôs
+   caíram nelas; com -14/-11 e 38/30, de 75% a 83% (da conta, de 78% a
+   87%), e a final como estava (sim-sevii.js, JOGADOR=forte) */
+const SUBIDA_COPA = [-14, -11, -7, -4];      // o ás deles, abaixo do seu mais forte, por rodada
+const ERRO_IA_COPA = [38, 30, 18, 10];       // a escolha errada de golpe, por rodada
 /* a final é com tudo: só nela eles gastam Vontade com a chance cheia e
    seguram o item da ficha. Antes, guardam o melhor pra ela */
 const VONTADE_IA_COPA = [false, false, false, true];
@@ -475,6 +479,11 @@ const CopaSevii = {
       sairDaArena();
       if (historia) d.copaVolta = historia.derrota;
       avisos.push({tipo:'item', texto:`Premiação por participação: +${valor.toLocaleString('pt-BR')} ₽`});
+      /* perder a final é a prata: o título de Vice das Ilhas (titulos.js) */
+      if (rodada === R - 1){
+        d.copasVice = (d.copasVice || 0) + 1;
+        if (d.copasVice === 1 && typeof Titulos !== 'undefined') avisos.push(Titulos.aviso('vice_ilhas'));
+      }
       Estado.registrar(`Eliminad{o|a} do Torneio das Ilhas por ${f.nome} ${naRodada(pr.rodada)}. O título ficou com ${campeao.curto || campeao.nome}.`);
       Estado.salvar('auto');
       const levou = rodada === R - 1

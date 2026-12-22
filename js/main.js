@@ -899,6 +899,9 @@ const Jogo = {
     /* Nada de repetir nome, reputação e time na abertura de cada capítulo:
        isso já está no topo da tela, na Ficha e no Time. A cena abre na cena. */
     const abertura = (typeof avisosDeRumo === 'function' ? avisosDeRumo() : []).concat(daCredencial);
+    /* depois de um capítulo pesado, um respiro na frente (respiro.js) */
+    const respiro = typeof Respiro !== 'undefined' ? Respiro.talvez(prox) : null;
+    if (respiro) abertura.unshift(respiro);
     /* a caixa da Sra. Perla, pra quem saiu com ela: esvazia numa das primeiras noites */
     const caixa = typeof esvaziarCaixaDaPerla === 'function' ? esvaziarCaixaDaPerla(Estado.dados) : null;
     if (caixa) abertura.push(caixa);
@@ -1507,6 +1510,16 @@ const Jogo = {
     /* a porta ganha o carimbo na tela da Liga, mesmo que a ala recomece */
     Estado.marcar('elite_passou_' + alvo.id);
     const acabou = e.indice >= ELITE4.length;
+    /* o intervalo entre as portas (levantarNoCorredor, em liga.js) */
+    if (acabou){
+      curarAntesDoCampeao();
+      avisos.push({tipo:'cura', texto:'O time inteiro sai curado da máquina da sala do Lance.'});
+    } else {
+      const n = levantarNoCorredor();
+      avisos.push({tipo:'cura', texto: n
+        ? `No corredor, a máquina da ala levanta ${n === 1 ? 'quem caiu' : 'os ' + porExtenso(n) + ' que caíram'} com metade do HP e devolve o fôlego de todo mundo. Quem ficou de pé continua como está.`
+        : 'No corredor, a máquina da ala devolve o fôlego de todo mundo. O HP continua como está.'});
+    }
     if (acabou){
       e.campeao = true;
       /* as quatro portas numa ala só é ter vencido a Elite dos Quatro,
@@ -1523,7 +1536,7 @@ const Jogo = {
       titulo: `${alvo.nome} derrotad${alvo.f ? 'a' : 'o'}`,
       sub: acabou ? 'A porta do fundo está aberta' : `Elite 4 · ${alvo.ordem} de 4`,
       falas, quem: alvo.nome,
-      avisos: [], venceu:true, continuar:true
+      avisos, venceu:true, continuar:true
     });
     Vitoria.mostrar(Vitoria.elite(alvo));
   },
