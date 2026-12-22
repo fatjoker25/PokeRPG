@@ -16,7 +16,10 @@
    Em <pasta>: <posto>.json (a saída, a última etapa), <posto>.ponto.json
    (o ponto de parada), <posto>.e<k>.log (o console de cada etapa),
    plano.json (quem é quem, o inicial e as etapas) e rodada.log (o que
-   o orquestrador fez). PARAR na pasta termina as etapas em andamento
+   o orquestrador fez). Quem é Campeão e tem as Ilhas Sevii abertas
+   segue depois do fim até o arco acabar (mais uma etapa depois dele),
+   no máximo DEPOIS_ETAPAS etapas (6, se não vier).
+   PARAR na pasta termina as etapas em andamento
    limpo e não abre outras; PARAR_<posto> para só aquele; JUNTOS (um
    número) muda quantos andam ao mesmo tempo, a partir da próxima vaga.
 
@@ -32,6 +35,7 @@ const JUNTOS = Math.max(1, +(process.argv[3] || 5));
 const ETAPA = Math.max(5, +(process.argv[4] || 45));
 const MAX_ETAPAS = Math.max(1, +(process.argv[5] || 10));
 const ROBO = path.join(__dirname, 'bot-jogador.js');
+const DEPOIS_ETAPAS = Math.max(1, +(process.env.DEPOIS_ETAPAS || 6));
 
 /* posto → jeito do robô → objetivo da ficha (METAS, em rumo.js) */
 const POSTOS = [
@@ -103,7 +107,7 @@ function lancar(r){
      contêiner já caiu no meio de uma, e o robô recomeçava do zero) */
   if (fs.existsSync(ponto)) env.RETOMAR = ponto;
   /* depois do fim é uma etapa só, e mais curta */
-  const min = r.depois ? Math.min(ETAPA, 30) : ETAPA;
+  const min = r.depois && !r.noArco ? Math.min(ETAPA, 30) : ETAPA;
   const log = fs.openSync(path.join(PASTA, `${r.cargo}.e${k}.log`), 'w');
   const p = spawn('node', [ROBO, String(min), out], {env, stdio:['ignore', 'pipe', 'pipe']});
   let resto = '';
@@ -126,15 +130,17 @@ function lancar(r){
     fs.closeSync(log);
     rodando.delete(r.cargo);
     r.etapas = k;
-    let estado = 'sem saída', resumo = '';
+    let estado = 'sem saída', resumo = '', s0 = null;
     /* morto por tempo: a saída que está no disco é a da etapa de antes */
     if (morto){ estado = 'travou'; resumo = 'morto por tempo, sem saída'; }
     else try {
       const s = JSON.parse(fs.readFileSync(out, 'utf8'));
+      s0 = s;
       estado = s.estado;
       const f = s.ficha || {};
       resumo = `cap ${f.capitulo} · ${(f.insignias || []).length} ins · ${f.cargo || 'sem posto'} · dex ${f.pokedex ? f.pokedex.catalogados : '?'}`
-        + `${f.pokedex && f.pokedex.nacional ? ' (Nacional)' : ''} · erros ${(s.erros || []).length} · achados ${Object.keys(s.achados || {}).length}`;
+        + `${f.pokedex && f.pokedex.nacional ? ' (Nacional)' : ''} · erros ${(s.erros || []).length} · achados ${Object.keys(s.achados || {}).length}`
+        + (f.campeao ? ' · Campeão' : '') + (f.sevii && f.sevii.aberto ? ` · ilhas ${f.sevii.fase}/6` : '');
       /* guarda a saída da etapa (a próxima escreve por cima) */
       fs.copyFileSync(out, path.join(PASTA, `${r.cargo}.e${k}.json`));
       if (f.depoisDoFim && !r.depois) r.depois = k;
@@ -142,8 +148,15 @@ function lancar(r){
     r.estados.push(estado);
     if (estado === 'morte') r.fim = 'morte';
     else if (estado === 'final') r.fim = 'final';
-    /* passou do fim: uma etapa a mais depois dele e acabou */
-    else if (r.depois && k > r.depois) r.fim = 'depois';
+    /* passou do fim: uma etapa a mais depois dele e acabou. Campeão com
+       as ilhas abertas segue até o arco acabar, e mais uma etapa */
+    else if (r.depois){
+      const sv = (s0 && s0.ficha && s0.ficha.sevii) || {};
+      r.noArco = !!(sv.aberto && !sv.acabou);
+      if (sv.acabou && !r.arcoFim) r.arcoFim = k;
+      if (!r.noArco && k > (r.arcoFim || r.depois)) r.fim = sv.acabou ? 'ilhas' : 'depois';
+      else if (k >= r.depois + DEPOIS_ETAPAS) r.fim = 'depois (limite)';
+    }
     /* travou duas etapas seguidas no mesmo estado ruim: para e avisa */
     else if (['erros', 'travou', 'sem saída'].includes(estado) && r.estados.slice(-2).every(x => x === estado)) r.fim = 'travado: ' + estado;
     diz('fim etapa', k, r.cargo, '→', estado, `(saída ${code})`, resumo, r.fim ? `· FIM ${r.fim}` : '');

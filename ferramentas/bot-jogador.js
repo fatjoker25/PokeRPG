@@ -105,9 +105,13 @@ const CAPITULO = +(process.env.CAPITULO || 0);
 /* POSJOGO=1: com CAPITULO=28, fecha a história como quem venceu o Red e
    escolheu "Continuar pela estrada" num final livre, e o robô joga as
    Ilhas Sevii (o chamado do Blue em Pallet, o Anne, as ilhas, o torneio).
-   NIVEL= põe o time no nível (64 se não vier) */
+   NIVEL= põe o time no nível (64 se não vier), e TIME=forte troca o
+   time pelo de quem chega preparado (o inicial, Dragonite, Snorlax,
+   Lapras, Gyarados e Alakazam, com três TMs cada), o JOGADOR=forte do
+   sim-sevii.js */
 const POSJOGO = process.env.POSJOGO === '1';
 const NIVEL_POS = +(process.env.NIVEL || 64);
+const TIME_FORTE = process.env.TIME === 'forte';
 const SAVE = process.env.SAVE || '';
 const RETOMAR = process.env.RETOMAR || '';
 const CARGO = process.env.CARGO || '';
@@ -392,8 +396,15 @@ const SUSPEITO = [
     if (ff.erro){ await browser.close(); return; }
   }
   if (POSJOGO && !SAVE && !ponto){
-    const pj = await page.evaluate(nv => {
+    const pj = await page.evaluate(([nv, forte]) => {
       const d = Estado.dados;
+      if (forte){
+        /* as TMs da Grande Loja de Celadon, como no sim-sevii.js */
+        const tms = ['Earthquake', 'Ice Beam', 'Thunderbolt', 'Psychic', 'Surf', 'Fire Blast', 'Rock Slide', 'Body Slam'];
+        d.time = d.time.slice(0, 1).concat([149, 143, 131, 130, 65].map(dex => criarPokemon(formaAteONivel(dex, nv - 1), nv - 1, {moral:80})));
+        d.time.slice(1).forEach(p => { for (let k = 0; k < 3; k++) ensinarDoVeterano(p, tms); p.golpesForte = p.golpes.map(g => Object.assign({}, g)); });
+        d.time[0].golpesForte = null;
+      }
       /* o time no nível de quem chega ao fim, os golpes do nível */
       d.time.forEach((p, i) => {
         const n = nv - (i ? 1 + i % 3 : 0), forma = formaNoNivel(p.dex, n);
@@ -401,6 +412,12 @@ const SUSPEITO = [
         p.nivel = n; p.stats = calcularStats(p.dex, n, p.ivs, p.natureza);
         p.hpMax = p.stats.hp; p.hp = p.hpMax; p.exp = 0; p.expProx = expNecessaria(n);
         p.golpes = criarPokemon(p.dex, n).golpes; p.moral = 75;
+        /* o preparado guarda as TMs que aprendeu, e o inicial ganha as dele */
+        if (forte){
+          if (p.golpesForte) p.golpes = p.golpesForte;
+          else for (let k = 0; k < 3; k++) ensinarDoVeterano(p, ['Earthquake', 'Ice Beam', 'Thunderbolt', 'Psychic', 'Surf', 'Fire Blast', 'Rock Slide', 'Body Slam']);
+          delete p.golpesForte;
+        }
       });
       d.insignias = GINASIOS.map(g => g.insignia);
       ['oito_insignias', 'venceu_a_elite'].forEach(f => Estado.marcar(f));
@@ -414,8 +431,8 @@ const SUSPEITO = [
       Estado.salvar('auto');
       Exploracao.tela();
       return {local:d.local, prox:Historia.proximoCapitulo(false), destino:Historia.proximoDestino(), sevii:Sevii.proximo(d),
-        time:d.time.map(p => p.nome + ' ' + p.nivel), depois:d.depoisDoFim};
-    }, NIVEL_POS);
+        time:d.time.map(p => p.nome + ' ' + p.nivel + (forte ? ' [' + p.golpes.map(g => g.nome).join(', ') + ']' : '')), depois:d.depoisDoFim};
+    }, [NIVEL_POS, TIME_FORTE]);
     console.log('POSJOGO', JSON.stringify(pj));
   }
 
@@ -2486,6 +2503,10 @@ const SUSPEITO = [
       const pesos = textos.map((t, i) => (J.gosta && J.gosta.test(t) ? 3 : 1) * (/^Parar e olhar mais um pouco/.test(t) ? .5 : 1)
         * (soFinal[i] && temOutra ? .03 : 1) * (lado[i] || 1) * (pedraNaCena[i] || 1) * (porta[i] || 1) * (fica[i] || 1)
         * (perdeuAqui >= 2 && /tentar de novo/i.test(t) ? 0 : 1)
+        /* a chave do torneio tem o "Desistir" na lista das opções, e no
+           sorteio ele saía uma vez em quatro: o robô do pós-jogo largou o
+           Torneio das Ilhas nas oitavas sem lutar uma vez */
+        * (/^Desistir do torneio/.test(t) ? 0 : 1)
         * (/^Ir ao balcão do Centro/.test(t) ? (precisaCurar ? 3 : 0) : 1)
         /* a figura de capuz pede a Pokébola pra completar o que ela deu:
            quem troca entrega, quem é fiel ao time fecha a mão */
@@ -2593,6 +2614,9 @@ const SUSPEITO = [
       lendarios:Object.entries(d.lendarios || {}).filter(([, l]) => l && (l.capturado || l.encontros || l.visto))
         .map(([k, l]) => ({dex:+k, nome:DEX[k] ? DEX[k].nome : k, capturado:!!l.capturado, encontros:l.encontros || 0, cacando:!!l.caçandoVoce})),
       descobertas:Object.keys(d.descobertas || {}).length, depoisDoFim:d.depoisDoFim || null,
+      /* o pós-jogo: a rodada segue enquanto as ilhas estiverem abertas e o arco não acabou */
+      sevii:typeof Sevii !== 'undefined' ? {aberto:Sevii.aberto(d), fase:Sevii.fase(d), proximo:Sevii.proximo(d), acabou:Sevii.acabou(d),
+        copas:d.copasVencidas || 0} : null,
       lutas:window.__lutaN || 0, dificuldade:d.config && d.config.dificuldade || 'normal',
       itens:Object.assign({}, d.itens), diario:(d.log || []).slice(-400)};
   }).catch(e => ({erro:e.message}));
