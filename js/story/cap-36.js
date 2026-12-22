@@ -198,7 +198,7 @@ c36_dentro:{
     d => d.flags.sv_viu_a_lista
       ? 'No mesmo prego, uma folha batida à máquina igual à da fábrica da Ilha Um, com mais linhas riscadas. A de cima está riscada duas vezes: MILOTIC — LILYCOVE.'
       : 'No mesmo prego, uma folha batida à máquina, um Pokémon por linha e a cidade do dono do lado. A de cima está riscada duas vezes: MILOTIC — LILYCOVE.',
-    'Lá do alto da escada em caracol desce um homem grande, de barba, colete de vinil por cima da camiseta preta, com uma Pokébola em cada mão.',
+    'Lá do alto da escada em espiral desce um homem grande, de barba, colete de vinil por cima da camiseta preta, com uma Pokébola em cada mão.',
     fala('Kaspar', 'Visita. No meu farol. Pela janela.', 'riso'),
     fala('Kaspar', 'A caixa térmica! Pela ponte, agora, pro barco!', 'grita', 'Ele grita isso pra porta dos fundos, sem tirar os olhos de você.'),
     'Um rapaz de moto que estava na porta da escada pega a caixa térmica e sai correndo pela porta dos fundos, em direção à ponte. O Kaspar fica entre você e o caixote de Slateport.'
@@ -307,7 +307,7 @@ c36_kaspar_ganhou:{
 },
 c36_kaspar_preso:{
   texto:[
-    'Você amarra o Kaspar no corrimão da escada em caracol com a corda dos rolos dele mesmo. Ele deixa, rindo, até perceber que o nó é bom.',
+    'Você amarra o Kaspar no corrimão da escada em espiral com a corda dos rolos dele mesmo. Ele deixa, rindo, até perceber que o nó é bom.',
     d => d.flags.sv_lund_auxiliar
       ? 'Um moleque da ilha corre até o cais pra mandar recado pela balsa. "A Guarda pediu." É só o que você manda dizer.'
       : 'Um moleque da ilha corre até o cais pra mandar recado pela balsa pro Sargento Lund.',

@@ -1753,6 +1753,12 @@ capítulo manda a volta pra uma cena de reencontro depois que a primeira
 aconteceu (`Historia.jaAconteceu`), com a condição `d.cena !== id` pra
 não desviar o redesenho da própria cena.
 
+O `jaAconteceu` olha **só o capítulo de agora** (a chave é
+`capítulo:cena`). Cena de outro capítulo passa por
+`Historia.aconteceuNo(cap, id)`: no 37, `jaAconteceu('c35_noa_entregue')`
+procurava `37:c35_noa_entregue` e nunca achava, e três linhas das Ilhas
+não saíram nunca. O `valida.js` reprova a pergunta pela cena errada.
+
 Coisa com dia e hora marcados mora em `js/story/agenda.js` (`AGENDA`):
 `local`, `quando()`, `anuncio` (vai pro mural da cidade em `mural`, por
 `muralDoCentro`), `titulo` e `fazer()`. Aparece na lista do lugar só na
@@ -3139,7 +3145,7 @@ dizem "ela" (`proRival`). O texto dela olha onde
 está: a estreia em Celadon é na saída da avenida, na água ela chega de
 Lapras, e a fala que promete "eu te digo por quê" só volta se a estreia
 foi luta. Rosto: `trainers/diana` (a Cooltrainer de HG/SS do acervo do
-Showdown — jaqueta vermelha, rabo de cavalo, em posição de luta); faixa:
+Showdown — jaqueta vermelha, cabelo preso no alto, em posição de luta); faixa:
 `bw2-kanto-gym-leader`, que nenhum ginásio pegou.
 
 A força foi medida com `node ferramentas/sim-rivais.js` (cada rival

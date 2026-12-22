@@ -181,7 +181,7 @@ c35_a_feira:{
   ef:{flag:'sv_viu_a_etta', executar:_c35Passa, registrar:'Na feira da Ilha Dois, a Etta contou: uma garota de roupa preta pediu pra ver a Pokébola azul enquanto outro levava a mochila.'},
   escolhas:[
     {texto:'"A garota de roupa preta eu já vi. No cais da Um."', vai:'c35_feira_volta',
-     cond:d => !!d.flags.sv_mare_subiu || Historia.jaAconteceu('c34_a_garota'),
+     cond:d => !!d.flags.sv_mare_subiu || Historia.aconteceuNo(34, 'c34_a_garota'),
      ef:{flag:'sv_etta_sabe', npc:{nome:'Etta', opiniao:2, memoria:'Disse que já tinha visto a garota de roupa preta, no cais da Ilha Um.'}}},
     {texto:'"Eu vou trazer a mochila."', vai:'c35_feira_volta',
      ef:{flag:'sv_etta_prometeu', npc:{nome:'Etta', opiniao:2, memoria:'Prometeu trazer a mochila de volta.'}}},

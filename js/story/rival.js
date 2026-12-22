@@ -498,7 +498,7 @@ const RIVAIS_EXTRA = [
 
   fala:(d, r, arco) => {
     if (arco === 'esperanca') return [
-      'Nolan está sentado na mureta, quieto, o que é a coisa mais estranha que você já viu ele fazer.',
+      'Nolan está sentado na mureta, quieto. Você nunca viu o Nolan quieto.',
       '"Eu respondi a carta." Ele fala devagar, como quem ensaiou. "Da minha mãe. Eu escrevi três folhas e mandei."',
       '"Ela não respondeu ainda. Mas eu respondi, e isso é meu."',
       '"Luta comigo? Eu tô lutando melhor. Eu tô dormindo melhor, aí eu luto melhor."'
@@ -793,7 +793,7 @@ const RIVAIS_EXTRA = [
             : 'Um Rhydon está deitado atravessado no caminho, como se o caminho fosse dele. Tem uma mulher sentada nas costas dele, de braços cruzados.',
         'O Rhydon levanta a cabeça quando você chega perto. Ela não.',
         fala('Diana', ins ? 'Você. Com as insígnias no cinto.' : 'Você. Cinto vazio, e anda como se não estivesse.'),
-        'Ela escorrega pelo flanco do Rhydon e cai de pé. É alta, de jaqueta vermelha e rabo de cavalo apertado, e vem até você sem pressa nenhuma, do jeito de quem nunca precisou de pressa.',
+        'Ela escorrega pelo flanco do Rhydon e cai de pé. É alta, de jaqueta vermelha e o cabelo preso no alto, apertado, e vem até você sem pressa nenhuma, do jeito de quem nunca precisou de pressa.',
         fala('Diana', 'Diana. O seu eu já sei: está no quadro do Centro, junto com o de todo mundo que tem licença.'),
         aqui === 'celadon'
           ? fala('Diana', 'Eu passei a semana em Celadon vendo treinador comprar Pokémon pronto no balcão e chamar aquilo de time.')

@@ -102,7 +102,7 @@ c21_ab_a_faixa:{
   texto:[
     d=>`Tem uma faixa atravessada na entrada de ${d.jogador.cidade}, amarrada de um poste ao outro, feita de lençol pintado com tinta látex.`,
     d=>`**BEM-VINDO(A) DE VOLTA, ${String(d.jogador.nome).toUpperCase()}**`,
-    'O parêntese com o A está lá porque quem pintou não quis errar, e isso é a coisa mais da sua cidade que existe.',
+    'O parêntese com o A está lá porque quem pintou não quis errar. Na sua cidade, é assim que se faz.',
     'Tem umas quarenta pessoas embaixo da faixa. Quarenta, numa cidade desse tamanho, é muita gente.',
     d=>{
       const p = d.time[0];

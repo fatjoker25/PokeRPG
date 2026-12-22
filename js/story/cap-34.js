@@ -42,7 +42,7 @@ c34_o_cais:{
     d => Sevii.procurado(d)
       ? 'No pé da prancha do Anne tem dois oficiais de cinza, com uma folha na mão, olhando a cara de cada um que sobe.'
       : 'No pé da prancha, um marinheiro de luva branca confere passagem e rasga o canto de cada uma.',
-    d => (d.flags.encontrou_o_anne || d.flags.anne_visitado) ? 'Você já esteve nesse navio. O corredor de baixo ainda deve cheirar a cera.' : ''
+    d => (d.flags.desceu_em_cinnabar_no_8 || Historia.aconteceuNo(8, 'c8_fim_navio')) ? 'Você já esteve nesse navio. O corredor de baixo ainda deve cheirar a cera.' : ''
   ],
   escolhas:[
     {texto:'Mostrar a passagem e subir.', vai:'c34_a_prancha', cond:d => !Sevii.procurado(d)},
@@ -511,7 +511,7 @@ c34_o_fim:{
     'E na ponta do cais, sentados num barco de pesca encalhado, três moleques da ilha olham pra todo mundo que desceu, um por um, como quem conta.',
     'Atrás deles, na ponta do cais, a fábrica de conserva fechada, de portão acorrentado. A placa caiu e ficou de cabeça pra baixo, e ainda dá pra ler: CONSERVAS PENROSE.'
   ],
-  ef:{flag:'sv_chegou', executar:d => { Sevii.reg(d).chegouDia = d.relogio.dia; },
+  ef:{flag:['sv_chegou', 'sv_viu_a_placa'], executar:d => { Sevii.reg(d).chegouDia = d.relogio.dia; },
       registrar:'Chegou à Ilha Um, nas Ilhas Sevii. No primeiro minuto, levaram a Milotic de uma coordenadora de Hoenn no cais.'},
   fim:true, sai:'ilha_um',
   resumo:'O Navio: uma noite de mar com quem veio de Johto, e, no cais da Ilha Um, uma Pokébola arrancada de uma fita no meio do povo.'

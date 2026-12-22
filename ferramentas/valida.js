@@ -25,6 +25,14 @@ for(const s of srcs){
 let cenas=0, escolhas=0, erros=[...duplicadas];
 /* ato que vira notícia escreve notorio dentro do rep da cena; um rep
    dentro do outro o mudarRep não lê (CLAUDE.md, "Tudo pesa na reputação") */
+/* o código das funções de uma cena (texto, cond, ef, desvio), pra ler o que elas perguntam */
+function fontesDe(o, vistos=new Set()){
+  if(!o || vistos.has(o)) return [];
+  if(typeof o==='function') return [o.toString()];
+  if(typeof o!=='object') return [];
+  vistos.add(o);
+  return Object.values(o).flatMap(v=>fontesDe(v, vistos));
+}
 const repAninhado=(ef,onde)=>{ if(ef && typeof ef==='object' && ef.rep && ef.rep.rep) erros.push(`${onde}: rep dentro de rep`); };
 for(const cap of CAPITULOS){
   const ids=new Set(Object.keys(cap.cenas));
@@ -42,7 +50,14 @@ for(const cap of CAPITULOS){
     if(cena.sacrificio){ ['aceitou','recusou','vai'].forEach(k=>{ if(typeof cena.sacrificio[k]==='string') alvos.push(cena.sacrificio[k]); }); }
     for(const a of alvos){ if(a==='gameover'||a==='fim') continue; if(!ids.has(a)) erros.push(`cap${cap.num} ${id} -> ${a}`); }
     if(!cena.fim && !cena.final && !cena.batalha && !cena.teste && !cena.sacrificio && !(cena.escolhas&&cena.escolhas.length)) erros.push(`cap${cap.num} ${id} SEM SAIDA`);
+    /* jaAconteceu olha só o capítulo de agora: cena de outro capítulo
+       passa por Historia.aconteceuNo(cap, id), senão a linha nunca sai */
+    for(const fonte of fontesDe(cena)){
+      for(const m of fonte.matchAll(/jaAconteceu\('([^']+)'\)/g)) if(!ids.has(m[1])) erros.push(`cap${cap.num} ${id}: jaAconteceu('${m[1]}') é de outro capítulo (use aconteceuNo)`);
+    }
   }
+  if(cap.desvios) for(const [id,dv] of Object.entries(cap.desvios)) for(const fonte of fontesDe(dv))
+    for(const m of fonte.matchAll(/jaAconteceu\('([^']+)'\)/g)) if(!ids.has(m[1])) erros.push(`cap${cap.num} desvio ${id}: jaAconteceu('${m[1]}') é de outro capítulo (use aconteceuNo)`);
   cenas+=c; escolhas+=e;
   if(process.argv[2]==='-v') console.log(`Cap ${cap.num}: ${c} cenas | ${e} escolhas`);
 }

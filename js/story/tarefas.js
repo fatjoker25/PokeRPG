@@ -853,9 +853,9 @@ const TAREFAS = [
   id:'chute_da_bryn', cidade:'saffron', quem:'Bryn', f:true, arq:'bryn', quadro:[36, 8, 29], tipo:'mostrar', desde:12,
   mostra:{tipo:'Lutador'},
   titulo:'O chute da Bryn',
-  oferta:{titulo:'A aluna da porta do dojô', sub:'De rabo de cavalo loiro e roupa laranja de treino, ela chuta o ar na porta do dojô.'},
+  oferta:{titulo:'A aluna da porta do dojô', sub:'De cabelo loiro preso no alto e roupa laranja de treino, ela chuta o ar na porta do dojô.'},
   pedido:[
-    'Na porta do dojô de luta, uma moça de rabo de cavalo loiro e roupa laranja de treino chuta o ar, sempre na mesma altura, contando baixinho.',
+    'Na porta do dojô de luta, uma moça de cabelo loiro preso no alto e roupa laranja de treino chuta o ar, sempre na mesma altura, contando baixinho.',
     fala('Bryn', 'Quatrocentos e um. Quatrocentos e dois.'),
     fala('Bryn', 'O mestre diz que eu chuto como um Hitmonlee. Eu nunca vi um Hitmonlee. Eu nunca vi nenhum Pokémon do tipo Lutador treinar de perto.'),
     fala('Bryn', 'O mestre parou de lutar antes de eu entrar. O dojô ficou só com a gente.'),

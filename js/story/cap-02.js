@@ -41,7 +41,7 @@ cenas:{
 c2_ab_encharcado:{
   texto:[
     'Choveu nos últimos onze quilômetros e não foi chuva de passar: foi chuva de molhar até o forro da mochila.',
-    'Você entra em Viridian pingando, com a bainha da calça pesada, e a primeira coisa que Viridian faz é não reparar em você — o que é a coisa mais urbana que existe.',
+    'Você entra em Viridian pingando, com a bainha da calça pesada, e a primeira coisa que Viridian faz é não reparar em você. Cidade é isso.',
     'O Centro Pokémon tem um capacho enorme na porta e uma placa pedindo pra bater o pé, e tem gente que bate e gente que não bate.',
     'Você bate.',
     'Lá dentro é morno, cheira a café de máquina e tem um ventilador de teto girando devagar em cima de dezesseis pessoas que também chegaram de algum lugar.',

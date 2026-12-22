@@ -80,7 +80,7 @@ c37_o_cartaz:{
     '**TORNEIO DAS ILHAS — ARENA DA ILHA SETE — CHAVE DE DEZESSEIS, COM TREINADORES DE JOHTO E DE HOENN.**',
     'E embaixo, numa faixa de letra mais fina, do tipo que ninguém lê:',
     '**PATROCÍNIO: CONSERVAS PENROSE.**',
-    d => d.flags.sv_viu_a_placa || Historia.jaAconteceu('c34_o_fim') ? 'A mesma palavra da placa caída de cabeça pra baixo no portão da fábrica fechada, no cais da Ilha Um.' : 'O nome da fábrica de conserva fechada, no cais da Ilha Um.',
+    d => d.flags.sv_viu_a_placa || Historia.aconteceuNo(34, 'c34_o_fim') ? 'A mesma palavra da placa caída de cabeça pra baixo no portão da fábrica fechada, no cais da Ilha Um.' : 'O nome da fábrica de conserva fechada, no cais da Ilha Um.',
     'A fábrica fechou. O patrocínio, não. E no papel do farol, depois de ARMAZÉM 5, QUINTA e 2H, tinha uma letra só: P.'
   ],
   ef:{flag:'sv_sabe_do_penrose', registrar:'No cartaz do torneio, na Ilha Cinco: o patrocínio é das Conservas Penrose, a fábrica fechada da Ilha Um. P.'},
@@ -121,7 +121,7 @@ c37_a_espera:{
     'Quarta-feira, onze da noite. A praça está vazia e o relógio da torre já marca onze e quatro.',
     d => {
       const a = _c37Aliados(d), l = [];
-      if (a.includes('lund')) l.push(Historia.jaAconteceu('c35_noa_entregue')
+      if (a.includes('lund')) l.push(Historia.aconteceuNo(35, 'c35_noa_entregue')
         ? 'O Sargento Lund chega no último barco de pesca da noite, de farda inteira dessa vez, sem pijama nenhum, e senta no banco da praça do seu lado sem dizer nada.'
         : 'O Sargento Lund chega no último barco de pesca da noite, de farda e quepe, e senta no banco da praça do seu lado sem dizer nada.');
       if (a.includes('brody')) l.push('Doze capacetes laranja descem da mesma balsa, em silêncio, coisa que eles nunca fizeram na vida. O Brody aperta a sua mão com a mão inteira.');

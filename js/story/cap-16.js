@@ -2209,7 +2209,7 @@ c16_deixou_pena:{
     'E depois recua ele mesmo um passo.',
     'Você não pega.',
     'Ele empurra de novo.',
-    'E vocês ficam nisso — ele empurrando e você não pegando — umas quatro vezes, numa laje de doze metros, dentro de uma coluna de luz, às onze e meia da noite, e é a coisa mais absurda e mais engraçada que já te aconteceu.',
+    'E vocês ficam nisso — ele empurrando e você não pegando — umas quatro vezes, numa laje de doze metros, dentro de uma coluna de luz, às onze e meia da noite, e você não consegue parar de rir.',
     'Na quinta vez, você pega.',
     'E ele bate as asas uma vez, e sobe. A luz apaga quando ele acaba de subir.'
   ],

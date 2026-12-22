@@ -620,9 +620,13 @@ const UI = {
         </section>`;
     } else {
       /* sem jornada: o que espera, em três linhas (contado do jogo, não escrito à mão) */
-      const nCaps = CAPITULOS.filter(c => !c.caminho).length;
+      /* o pós-jogo conta à parte (as Ilhas Sevii não são Kanto), e os
+         capítulos de caminho são a outra face dos mesmos pontos da
+         jornada: cada um vê três deles, então não entram na conta */
+      const nCaps = CAPITULOS.filter(c => !c.caminho && !c.posJogo).length;
+      const nIlhas = CAPITULOS.filter(c => c.posJogo).length;
       const sobre = [
-        ['mapa', `${nCaps} capítulos por Kanto, e ${contarFinais().total} finais`],
+        ['mapa', `${nCaps} capítulos por Kanto e ${nIlhas} nas Ilhas Sevii, e ${contarFinais().total} finais`],
         ['pokedex', `${DEX_KANTO_IDS.length + 1} Pokémon pra encontrar, cada um com o seu jeito`],
         ['dado', 'Batalha no dado, nas regras do Pokérole 3.0']
       ].map(([ic, t]) => `<li>${svgIcone(ic)}<span>${e(t)}</span></li>`).join('');

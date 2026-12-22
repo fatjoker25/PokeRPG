@@ -1699,7 +1699,7 @@ c20_contagem:{
     d => d.flags.provas_do_galpao4 && !d.flags.leu_a_planilha_no_conselho
       ? `Antes de abrir a votação, ${c20_hedda()} pede o que fundamenta a matéria, pra constar em ata. Você põe na mesa o que trouxe da Estação 4.`
       : '',
-    'A votação leva quatro minutos e é a coisa mais tensa que já te aconteceu sem nenhuma Pokébola envolvida.',
+    'A votação leva quatro minutos, e nenhuma luta te deixou tão {tenso|tensa} quanto esses quatro minutos.',
     d => ((d.c20Votacao && d.c20Votacao.razoes) || []).join(' '),
     d => {
       const v = d.c20Votacao || {sim:0, nao:0};

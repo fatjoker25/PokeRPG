@@ -602,7 +602,7 @@ c18_cartorio_mural:{
 
 c18_cartorio_tabela:{
   texto:[
-    'Você anota a tabela num canto do caderno, porque tabela é a coisa mais honesta que existe: ela diz exatamente quanto custa cada coisa e não faz cara de que está te fazendo um favor.',
+    'Você anota a tabela num canto do caderno, porque tabela não mente: ela diz exatamente quanto custa cada coisa e não faz cara de que está te fazendo um favor.',
     'Busca por denominação: dez.',
     'Certidão de inteiro teor: quarenta.',
     'Cópia reprográfica simples, por página: um.',

@@ -3475,8 +3475,8 @@ c12_fim:{
        d.flags.diretor_suspende ? 'E a retirada anual de duzentos e quarenta perdeu base legal, por uma revisão técnica que um servidor de trinta e um anos assinou na mesa dele.' :
        d.flags.entendeu_a_conta || d.flags.provou_o_erro ? 'E ninguém refez a planilha de setenta e um.' :
        'E a planilha que diz quanto a reserva suporta continua numa gaveta, sem ninguém conferir.',
-    'Você desce pro cais de Fuchsia pela estrada que contorna a reserva, cinco quilômetros de cerca até o mar.',
-    'Nos cinco quilômetros, de dentro do ônibus, você vê mais Pokémon do que viu em todo o resto de Kanto somado.',
+    'Você pega o ônibus que desce pro cais de Fuchsia pela estrada que contorna a reserva, cinco quilômetros de cerca até o mar.',
+    'Nos cinco quilômetros, da janela do ônibus, você vê mais Pokémon do que viu em todo o resto de Kanto somado.',
     'Um bando de Nidorino na borda do capinzal. Um Kangaskhan com filhote, a uns quarenta metros da pista, que levanta a cabeça quando o ônibus passa e não sai do lugar.',
     'É lindo.',
     'Isso é o que ninguém te prepara pra sentir: é lindo, é bem cuidado, é a maior área protegida de Kanto, e nada disso é mentira.',

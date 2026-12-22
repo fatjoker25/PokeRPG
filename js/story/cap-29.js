@@ -628,7 +628,7 @@ c29_seguiu_quem_saiu:{
     'A caminhonete anda devagar porque a rua é de paralelepípedo e você anda rápido pela calçada, duas quadras atrás, encostad{o|a} no muro.',
     'Ela atravessa a segunda ponte, pega a marginal do rio e para num posto de gasolina de vinte e quatro horas.',
     'O motorista desce, abastece, entra na conveniência e compra café e um salgado, e fica dez minutos conversando com o frentista, o mesmo de toda terça.',
-    'Você entra na conveniência atrás dele e compra um salgado também, porque comprar um salgado é a coisa mais invisível que existe.',
+    'Você entra na conveniência atrás dele e compra um salgado também, porque ninguém repara em quem compra salgado.',
     'E ouve os dez minutos inteiros.'
   ],
   ef:{flag:'seguiu_a_caminhonete',

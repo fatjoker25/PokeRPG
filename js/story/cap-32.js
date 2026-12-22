@@ -86,18 +86,18 @@ c32_a_lanchonete:{
     'Toda rua de galpão de Kanto tem uma lanchonete, porque quatro ruas de galpão dão umas quatrocentas pessoas e quatrocentas pessoas almoçam.',
     d=>c32_hora(d) <= 12 ? 'A da Industrial 2 tem seis mesas de fórmula e um balcão, e às onze e meia já tem fila.'
                          : 'A da Industrial 2 tem seis mesas de fórmula e um balcão, e a fila do almoço já passou, mas as mesas continuam cheias.',
-    'Você senta no balcão e pede o prato do dia, que custa oito e vem com arroz, feijão, um ovo frito e salada de repolho.',
+    'Você senta no balcão e pede o prato do dia, que custa trezentos e vem com arroz, feijão, um ovo frito e salada de repolho.',
     'Na mesa do fundo tem quatro homens de macacão azul da oficina de empilhadeira e eles falam alto porque trabalham com máquina e ficaram com o hábito.',
-    'Você aprende o nome de dois deles sem precisar perguntar, do jeito que se aprende nome em mesa de lanchonete: porque eles se chamam o tempo todo. O mais velho é o Hal. O de boné é o Rico.',
+    'Você aprende o nome de dois deles sem precisar perguntar, do jeito que se aprende nome em mesa de lanchonete: porque eles se chamam o tempo todo. O mais velho é o Hal. O de boné é o Rico. O de bigode, que fala mais alto que os outros três, ninguém chama pelo nome.',
     'Você ouve quarenta minutos de conversa sobre: a Liga, um colega que se aposentou, o preço do aluguel em Saffron, e — nos últimos seis minutos — o galpão da 3.',
-    fala('o homem de macacão', 'Aquilo ali é laboratório.'),
+    fala('o mecânico de bigode', 'Aquilo ali é laboratório.'),
     fala('Rico', 'Laboratório nada. É armazém.'),
-    fala('o homem de macacão', 'Armazém com ar-condicionado central, Rico?'),
+    fala('o mecânico de bigode', 'Armazém com ar-condicionado central, Rico?'),
     'Os quatro riem.',
     fala('Rico', 'Armazém de remédio tem.'),
-    fala('o homem de macacão', 'Então é armazém de remédio que solta cheiro de Pokémon na sexta-feira.', 'baixo')
+    fala('o mecânico de bigode', 'Então é armazém de remédio que solta cheiro de Pokémon na sexta-feira.', 'baixo')
   ],
-  ef:{flag:'a_conversa_da_lanchonete',
+  ef:{flag:'a_conversa_da_lanchonete', dinheiro:-300,
       executar:d=>{ if (c32_hora(d) < 11) Relogio.ate(11); },
       registrar:'Os mecânicos da rua ao lado discutem o que é o galpão. Ele solta cheiro na sexta-feira.'},
   escolhas:[
@@ -112,7 +112,7 @@ c32_os_quatro_mecanicos:{
     'Você vira no banquinho e pergunta direto, o que numa lanchonete de rua industrial é normal, porque todo mundo pergunta tudo.',
     d=>fala(d.jogador.nome, 'Cheiro de Pokémon como?'),
     'Os quatro param de comer ao mesmo tempo.',
-    fala('o homem de macacão', 'Você é de onde?'),
+    fala('o mecânico de bigode', 'Você é de onde?'),
     d=>fala(d.jogador.nome, 'De passagem.'),
     'Eles se olham, e é o Hal, que não tinha falado ainda, que responde.',
     fala('Hal', 'Cheiro de viveiro, {moço|moça}. De viveiro grande.'),

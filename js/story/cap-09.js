@@ -67,7 +67,7 @@ c9_ab_de_onibus:{
     'O ônibus entra em Celadon pela avenida oito e a cidade começa de uma vez: não tem subúrbio, não tem transição. Roça, roça, roça, prédio de doze andares.',
     'Na avenida oito, o ônibus fica seis quadras atrás de um comboio de três caminhões brancos sem identificação, até eles virarem pra zona de serviço.',
     'Na rodoviária, um painel eletrônico anuncia as saídas e o painel tem um problema: metade das letras não acende, então todos os destinos estão escritos pela metade.',
-    'Você fica um minuto e meio olhando o painel tentando ler "VERMILION" a partir de "V RM L O ", e é a coisa mais Celadon que existe: informação completa que chega incompleta.'
+    'Você fica um minuto e meio olhando o painel tentando ler "VERMILION" a partir de "V RM L O ". Celadon inteira é assim: informação completa que chega incompleta.'
   ],
   ef:{dinheiro:-240, flag:'veio_de_onibus', registrar:'Chegou a Celadon de ônibus intermunicipal, por 240 ₽.'},
   escolhas:[

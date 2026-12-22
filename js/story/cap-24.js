@@ -34,7 +34,7 @@ cenas:{
 
 c24_ab_a_fila:{
   texto:[
-    'Tem fila na primeira guarita, o que é a coisa mais absurda que já aconteceu na Rota 23.',
+    'Tem fila na primeira guarita. Na Rota 23, isso nunca tinha acontecido.',
     'Onze pessoas em fila indiana numa estrada de montanha, com mochila no chão, esperando a vez de mostrar o cartão de treinador.',
     'O décimo é atendido em quarenta segundos. O nono levou quarenta segundos. O oitavo levou quatro minutos e foi mandado de volta.',
     'Você não viu por quê. Ninguém viu por quê. Ele desceu a estrada sem falar com ninguém da fila.',

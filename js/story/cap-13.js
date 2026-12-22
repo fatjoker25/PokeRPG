@@ -2193,7 +2193,7 @@ c13_deixou_dewgong:{
     'Você recoloca ele na cavidade e empurra os pedaços de gelo de volta, encaixando um por um, como quebra-cabeça.',
     'Em quarenta minutos a cavidade fecha sozinha — a água do buraco congela por cima e sela.',
     'O batimento continua em quatro por minuto.',
-    'Você fez a coisa mais difícil que existe, que é entender que a ajuda certa era não ajudar, e ninguém viu você fazer.',
+    'O difícil foi entender que a ajuda certa era não ajudar. Ninguém viu você fazer isso.',
     'E é bom que ninguém tenha visto, porque de fora ia parecer covardia, e a diferença entre as duas coisas só existe dentro da sua cabeça.'
   ],
   ef:{rep:{eixo:'bom',delta:2,motivo:'Entendeu que salvar não é sempre tirar de onde está'},

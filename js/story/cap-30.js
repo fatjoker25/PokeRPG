@@ -188,7 +188,7 @@ c30_o_cartorio:{
   texto:[
     'Lavender tem um cartório de registro civil que ocupa a sala da frente de uma casa e fecha para o almoço das doze às catorze, e tem uma escrivã que trabalha ali há vinte e nove anos.',
     'Você leva os oito sobrenomes.',
-    'Ela pede quatro pokedólares por busca e você paga trinta e dois, que é o preço de saber uma coisa.',
+    'Ela pede cinquenta pokedólares por busca e você paga quatrocentos, que é o preço de saber uma coisa.',
     'A busca leva quarenta minutos e ela faz de pé, num arquivo de gavetas metálicas que vai do chão ao teto.',
     'Quando volta, ela põe oito fichas na bancada e nenhuma expressão no rosto.',
     fala('a escrivã', 'Os oito existem. Os oito nasceram em Kanto.'),
@@ -200,7 +200,7 @@ c30_o_cartorio:{
     fala('a escrivã', 'As oito pessoas que assinaram o seu livro nos últimos dois meses estão mortas há mais de dez anos, {moço|moça}.'),
     'E ela fala isso sem drama nenhum, porque ela trabalha com óbito há vinte e nove anos e não tem drama nenhum numa ficha.'
   ],
-  ef:{dinheiro:-32, flag:['os_oito_estao_mortos','reika_precisa_de_papel','sabe_do_lote_unico'],
+  ef:{dinheiro:-400, flag:['os_oito_estao_mortos','reika_precisa_de_papel','sabe_do_lote_unico'],
       registrar:'As oito assinaturas de madrugada do livro da torre pertencem a pessoas mortas entre 1971 e 1989.',
       presagio:'Não é assombração. É que nome de morto não reclama, não é achado em busca e não aparece em lista de desaparecido.'},
   escolhas:[

@@ -422,7 +422,7 @@ c8_chegada:{
 c8_olhou_o_porto:{
   texto:[
     'Você senta na mureta de um canteiro e fica olhando.',
-    'Um porto é a coisa mais organizada que você já viu. Tudo tem lugar, tudo tem ordem, tudo tem alguém apontando com uma prancheta.',
+    'Num porto, tudo tem lugar, tudo tem ordem, tudo tem alguém apontando com uma prancheta.',
     'Um contêiner sai do navio, pousa num caminhão, o caminhão anda quarenta metros, para numa balança, e segue. Repete. Repete.',
     'Depois de quarenta minutos você entende como o porto funciona: ninguém abre nada.',
     'Nada é aberto. Nada é conferido por dentro. Tudo é conferido por número, por lacre e por peso.',
@@ -1902,7 +1902,7 @@ c8_como_descubro:{
     'Ele guarda o barbante da caneta.',
     '"Você vai em cartório, pede certidão simplificada, paga uns oito pokedólares a página e sai com o nome dos sócio."',
     '"É legal?"',
-    '"É legal, é barato e ninguém faz." Ele dá de ombros. "Todo mundo acha que segredo de empresa é segredo. Empresa é a coisa mais pública que existe, {garoto|garota}. O que é secreto é gente."'
+    '"É legal, é barato e ninguém faz." Ele dá de ombros. "Todo mundo acha que segredo de empresa é segredo. Empresa não tem segredo, {garoto|garota}, tem registro. O que é secreto é gente."'
   ],
   ef:{flag:'sabe_do_cartorio',
       registrar:'Certidão simplificada em cartório revela os sócios de um registro comercial. É legal, barato e ninguém faz.',
@@ -4680,8 +4680,12 @@ c8_fim_navio:{
     d=>d.flags.diario_de_bordo_registrado
       ? 'E numa gaveta da ponte de comando tem um livro de capa dura com uma página escrita à mão, carimbada e assinada, com guarda obrigatória por vinte anos.'
       : 'E nada do que aconteceu a bordo foi escrito em lugar nenhum.',
-    'Cinnabar cheira a enxofre. O vulcão está soltando fumaça e a fumaça está vermelha, e fumaça não é vermelha.'
+    'Cinnabar cheira a enxofre. O vulcão está soltando fumaça e a fumaça está vermelha, e fumaça não é vermelha.',
+    'Você passa as três noites da escala numa pensão do cais, olhando a fumaça da janela. Na quarta manhã o Anne te leva de volta a Vermilion, e a ilha vai sumindo atrás da popa até sobrar só a fumaça.'
   ],
+  /* o mapa deixa você em Vermilion (a saída de Cinnabar é a Rota 19,
+     de nível 36), então o texto te traz de volta, com os dias contados */
+  ef:{flag:'desceu_em_cinnabar_no_8', executar:()=>{ Relogio.viver(24 * 4); return []; }},
   fim:true, resumo:'O S.S. Anne: todo mundo paga passagem, e alguns pagam com o que não tinham.'
 },
 

@@ -89,10 +89,18 @@ const Historia = {
     return this.cenaAtual;
   },
 
-  /* Essa cena já aconteceu nesta jornada? */
+  /* Essa cena já aconteceu nesta jornada? (no capítulo de agora) */
   jaAconteceu(idCena){
     const v = Estado.dados.cenasAplicadas || {};
     return !!v[Estado.dados.capitulo + ':' + idCena];
+  },
+
+  /* E uma cena de outro capítulo? O jaAconteceu olha só o capítulo de
+     agora: no 37, jaAconteceu('c35_noa_entregue') procurava '37:c35…' e
+     nunca achava, e três linhas das Ilhas não saíam nunca */
+  aconteceuNo(cap, idCena){
+    const v = Estado.dados.cenasAplicadas || {};
+    return !!v[cap + ':' + idCena];
   },
 
   /* Já parou pra olhar essa cena? */

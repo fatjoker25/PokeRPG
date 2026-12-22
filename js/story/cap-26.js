@@ -172,7 +172,7 @@ c26_ab_a_van_do_pao:{
     d=>{ Nomes.apresentar('o entregador de pão'); return 'Na porta da van, em letra de adesivo descascando: PADARIA DO PLANALTO — RUFO.'; },
     d=>fala(d.jogador.nome, 'Vou.'),
     fala('o entregador de pão', 'Sobe. É meio quilômetro e é tudo subida.'),
-    'Você sobe no banco do carona, entre uma caixa de pão de forma e uma caixa de pão francês, e o cheiro é a coisa mais fora de lugar do mês.',
+    'Você sobe no banco do carona, entre uma caixa de pão de forma e uma caixa de pão francês, e a cabine cheira a pão quente, o que, depois de tudo, parece engano.',
     fala('o entregador de pão', 'Eu faço essa entrega há oito anos.'),
     fala('o entregador de pão', 'Sabe o que mudou?'),
     d=>fala(d.jogador.nome, 'O quê?'),
@@ -1542,7 +1542,7 @@ c21_o_da_terceira_equipe:{
   texto:[
     'Ele está no vestiário da arena, sentado num banco de madeira, com as Pokébolas alinhadas na frente dele em cima de uma toalha.',
     'Tem uns quarenta anos e mãos grandes, e não se levanta quando você entra.',
-    d => { Nomes.apresentar('o lutador da Elite 4'); return 'Enrolado na ponta da toalha, do lado das Pokébolas, tem um chicote de couro que ninguém usa mais. No cabo, gravado a canivete: A.J.'; },
+    d => { Nomes.apresentar('o lutador da Elite 4'); return 'Enrolado na ponta da toalha, do lado das Pokébolas, tem um chicote de lona trançada que ninguém usa mais. No cabo, gravado a canivete: A.J.'; },
     fala('o lutador da Elite 4', 'Eu sei quem é {o senhor|a senhora}.'),
     d=>fala(d.jogador.nome, 'E o senhor esteve lá.'),
     'Ele pega uma das Pokébolas e gira devagar entre os dedos.',
@@ -1630,24 +1630,29 @@ c21_luta_elite:{
     'Tem quatro pessoas em fila do outro lado do poço e um velho sentado na borda.',
     ...c26_poco('desce', 0)
   ],
+  /* quem te parou: a cadeira da luta de agora, toda vez que ela começa */
+  repetivel:true, ef:{executar:d=>{ d.flags.poco_parou = 1; }},
   batalha:{elite:0, tipo:'treinador', fuga:false,
            vitoria:'c21_poco_segunda', derrota:'c21_perdeu_elite', gameover:'gameover'}
 },
 
 c21_poco_segunda:{
   texto:[...c26_poco('sobe', 0), ...c26_poco('desce', 1)],
+  repetivel:true, ef:{executar:d=>{ d.flags.poco_parou = 2; }},
   batalha:{elite:1, tipo:'treinador', fuga:false,
            vitoria:'c21_poco_terceira', derrota:'c21_perdeu_elite', gameover:'gameover'}
 },
 
 c21_poco_terceira:{
   texto:[...c26_poco('sobe', 1), ...c26_poco('desce', 2)],
+  repetivel:true, ef:{executar:d=>{ d.flags.poco_parou = 3; }},
   batalha:{elite:2, tipo:'treinador', fuga:false,
            vitoria:'c21_poco_quarta', derrota:'c21_perdeu_elite', gameover:'gameover'}
 },
 
 c21_poco_quarta:{
   texto:[...c26_poco('sobe', 2), ...c26_poco('desce', 3)],
+  repetivel:true, ef:{executar:d=>{ d.flags.poco_parou = 4; }},
   batalha:{elite:3, tipo:'treinador', fuga:false,
            vitoria:'c21_venceu_elite', derrota:'c21_perdeu_elite', gameover:'gameover'}
 },

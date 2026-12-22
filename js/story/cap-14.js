@@ -570,6 +570,7 @@ c14_ilha:{
   texto:[
     'Cinnabar é uma ilha de nove quilômetros quadrados com um vulcão no meio e um laboratório na beira.',
     'Os dois estão inativos. Os dois estão mentindo.',
+    d=>(d.flags.desceu_em_cinnabar_no_8 || Historia.aconteceuNo(8, 'c8_fim_navio')) ? 'Você já desceu nessa rampa uma vez, do S.S. Anne, e passou três noites olhando a fumaça da janela de uma pensão. Da pensão, a ilha parecia menor.' : '',
     'Setecentos e quarenta habitantes, uma rua principal com calçada de pedra vulcânica preta, um porto de uma única rampa, e um cheiro constante de enxofre que as pessoas daqui não sentem mais e que os visitantes sentem por três dias e depois também não.',
     'O ferry vem duas vezes por semana, terça e sábado.',
     d=>d.flags.ryuzo_vai_a_cinnabar

@@ -3776,7 +3776,7 @@ c11_fim:{
       if (d.flags.ivone_tem_o_11) return 'E o que você trouxe de lá está com a Dra. Cordell, e o resto depende de três telefonemas que ela deu de uma rodoviária.';
       if (d.flags.fotos_do_11) return 'E no seu bolso tem vinte e três fotos que valem mais do que tudo que você carregou até hoje, e que não valem nada até alguém fazer alguma coisa com elas.';
       if (c11_provas(d).length) return 'E na sua mochila tem papel que vale mais do que tudo que você carregou até hoje, e que não vale nada até alguém fazer alguma coisa com ele.';
-      return 'E você desce a avenida sabendo de uma coisa que a cidade inteira não sabe, e essa é a pior forma de solidão que existe.';
+      return 'E você desce a avenida sabendo de uma coisa que a cidade inteira não sabe, sem ninguém pra contar.';
     },
     d=>!c11_sabeAData(d) || d.flags.abriu_os_tanques || d.flags.destruiu_o_11 || d.flags.tirou_os_seis || d.flags.liga_lacrou_o_11 ? ''
       : c11_dataPassou(d) ? 'E tem uma data que já passou, e você não sabe o que fizeram nela.'
