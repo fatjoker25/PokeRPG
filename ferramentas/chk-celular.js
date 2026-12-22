@@ -137,7 +137,7 @@ const SUSPEITO = [
       d.time = [criarPokemon(25, 30), sh, criarPokemon(130, 32), criarPokemon(94, 31), criarPokemon(143, 33), criarPokemon(65, 34)];
       d.pc = [criarPokemon(19, 10), criarPokemon(129, 20), criarPokemon(1, 15)];
       for (const [n, q] of [['Poké Ball', 10], ['Great Ball', 5], ['Ultra Ball', 3], ['Potion', 5], ['Super Potion', 2], ['Revive', 2],
-        ['Ração', 6], ['Repelente', 2], ['Moon Stone', 1], ['Machado', 1], ['Lanterna', 1], ['Pilha', 3], ['Mapa de Kanto', 1], ['Relógio', 1],
+        ['Ração', 6], ['Repel', 2], ['Moon Stone', 1], ['Machado', 1], ['Lanterna', 1], ['Pilha', 3], ['Mapa de Kanto', 1], ['Relógio', 1],
         ['Mochila escolar', 1], ['TM24 Thunderbolt', 1], ['Leftovers', 1]]) Estado.darItem(n, q);
       for (const id of Object.keys(LOCAIS)){ Mundo.marcarVisitado(id); Mundo.descobrir('local_' + id); }
       const pd = Estado.pdex();

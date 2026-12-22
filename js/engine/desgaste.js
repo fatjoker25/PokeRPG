@@ -21,6 +21,11 @@ const AMBIENTE_DA_FERRAMENTA = {
   'Picareta': ['caverna', 'montanha', 'vulcao'],
   'Lanterna': ['caverna']
 };
+/* Onde vasculhar levanta pó (a máscara segura) e onde a noite é fria
+   (o cobertor segura): exploracao.js, poeiraDoVasculhar e acampar */
+const AMBIENTES_DE_POEIRA = ['caverna', 'montanha', 'vulcao'];
+const AMBIENTES_FRIOS = ['montanha'];
+const LUGARES_FRIOS = new Set(['seafoam']);
 /* o gênero da palavra, pra "quebrado"/"quebrada" */
 const FERRAMENTA_FEMININA = new Set(['Picareta', 'Lanterna']);
 const QUEBROU = {

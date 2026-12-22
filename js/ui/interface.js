@@ -5083,7 +5083,8 @@ const UI = {
     return `<button class="moch-item${sel ? ' sel' : ''}${quebrado ? ' quebrado' : ''}${apagado ? ' apagado' : ''}"
       data-item="${at(n)}" data-quebrado="${quebrado ? 1 : 0}" aria-pressed="${!!sel}" onclick="UI.mochilaVer(this)">
       <span class="moch-ic">${imgItem(n)}</span>
-      <span class="moch-item-txt"><span class="moch-item-nome">${this.esc(n)}</span>${marca}</span>
+      <span class="moch-item-txt"><span class="moch-item-nome">${this.esc(n)}</span>${marca}${
+        info.tipo === 'tm' && info.ger ? `<small class="moch-ger">${info.ger === 1 ? 'Red/Blue' : 'Gold/Silver'}</small>` : ''}</span>
       <span class="moch-q">×${q}</span>
     </button>`;
   },
@@ -5169,7 +5170,11 @@ const UI = {
         <span class="mf-pedestal${quebrado ? ' quebrado' : ''}">${imgItem(n, 'mf-ic')}</span>
         <div class="mf-tit">
           <h3 class="mf-nome">${this.esc(n)}</h3>
-          <span class="mf-tags"><span class="mf-tag">${this.esc(NOME_DA_CATEGORIA[c] || c)}</span><span class="mf-tag n">×${quantas} na mochila</span></span>
+          <span class="mf-tags"><span class="mf-tag">${this.esc(NOME_DA_CATEGORIA[c] || c)}</span>${
+            /* o número da TM se repete entre as gerações (TM01 é Mega Punch e
+               Dynamic Punch): a geração vai na ficha */
+            info.tipo === 'tm' && info.ger ? `<span class="mf-tag">${info.ger === 1 ? '1ª geração · Red/Blue' : '2ª geração · Gold/Silver'}</span>` : ''
+          }<span class="mf-tag n">×${quantas} na mochila</span></span>
         </div>
       </div>
       ${uso}
@@ -6382,7 +6387,7 @@ const UI = {
       ${L('Pallet, Viridian, Fuchsia', '1×')}
       ${L('Cerulean', '1,05×')} ${L('Lavender', '1,1×')} ${L('Pewter', '1,15×')}
       ${L('Cinnabar', '1,25×')} ${L('Saffron', '1,3× — tudo com nota fiscal')}
-      <h3>Cortar, atravessar, voar, forçar, iluminar</h3>
+      <h3>Cortar, atravessar, voar, forçar, iluminar, e o que se leva na mochila</h3>
       <div class="linha"><span class="k">Não existe HM</span><span class="v">nenhum Pokémon aprende "Corte" nem "Surf" neste jogo</span></div>
       <div class="linha"><span class="k">Cortar</span><span class="v">machado na mochila · 900 ₽ na ferragem de Pewter e no posto do Safári</span></div>
       <div class="linha"><span class="k">Quebrar pedra</span><span class="v">picareta na mochila · 1.100 ₽ na ferragem de Pewter</span></div>
@@ -6392,9 +6397,13 @@ const UI = {
       <div class="linha"><span class="k">Enxergar no escuro</span><span class="v">lanterna com pilha: cada uso gasta 1 Pilha · ou um Pokémon que emita luz, que não gasta</span></div>
       <div class="linha"><span class="k">Ferramenta que gasta</span><span class="v">machado e picareta aguentam 15 usos, a lanterna 20 · a mochila mostra nova, meio desgastada (¼), desgastada (½) e quebrando (¾) · no último uso quebra e fica na mochila até você descartar · quebrada não abre passagem, não dá dado e não vende · com a sua quebrada, a loja vende outra</span></div>
       <div class="linha"><span class="k">Ferramenta no vasculhar</span><span class="v">a do lugar dá +1 dado de Percepção e gasta um uso: machado em floresta e campo · picareta em caverna, montanha e vulcão · lanterna em caverna, gastando 1 Pilha</span></div>
+      <div class="linha"><span class="k">Corda</span><span class="v">desce e sobe onde não tem degrau · numa queda ou numa escalada da história, o tombo dói bem menos</span></div>
+      <div class="linha"><span class="k">Máscara de pó</span><span class="v">o vasculhar que falha em caverna, montanha e vulcão levanta pó e tira 1 de HP de quem não tem máscara (nunca o último)</span></div>
+      <div class="linha"><span class="k">Bota de borracha</span><span class="v">perto de cabo energizado, o choque da história tira 1 de HP em vez do golpe inteiro</span></div>
+      <div class="linha"><span class="k">Cobertor térmico</span><span class="v">acampar com ele dá +1 dado de Resistência · na montanha e nas Seafoam, quem dorme sem ele perde 2 de HP na noite (nunca o último) e o time recupera no máximo o do parcial · na noite fria da história, o frio dói menos</span></div>
       <div class="linha"><span class="k">Onde conferir</span><span class="v">a passagem fechada no mapa diz o que falta (machado, picareta, porte, luz) e quem do time já serve</span></div>
       <p class="sussurro">Metade disso é objeto e metade é o corpo do Pokémon. Machado e picareta são ferramenta de gente: qualquer um compra, ninguém precisa ensinar nada a ninguém. Atravessar, voar e forçar dependem do tamanho de quem está com você — um Pidgey não te levanta por mais nível que tenha, e um Lapras te atravessa no primeiro dia. Luz é a única que tem os dois caminhos: a lanterna resolve e acaba; Lanturn e Ampharos resolvem e não acabam.</p>
-      <p class="sussurro">Tem seis lugares no mapa que só abrem assim — um bambuzal plantado na Floresta de Viridian, uma parede de alvenaria dentro do Monte da Lua, o subsolo da Torre de Lavender, a ilhota no meio do rio de Cerulean, um contêiner virado pro muro no pátio de Vermilion e a ilha do sudoeste vista de cima. Nenhum é obrigatório pra terminar a jornada. Todos aparecem na tela mesmo quando você não pode entrar, dizendo o que falta, porque ver a porta fechada é o que faz querer a chave.</p>
+      <p class="sussurro">Tem oito lugares no mapa que só abrem assim — um bambuzal plantado na Floresta de Viridian, uma parede de alvenaria dentro do Monte da Lua, o subsolo da Torre de Lavender, a ilhota no meio do rio de Cerulean, um contêiner virado pro muro no pátio de Vermilion, a ilha do sudoeste vista de cima, e na pedreira de Pewter um buraco no fundo de uma fenda e a poeira de uma detonação. Nenhum é obrigatório pra terminar a jornada. Todos aparecem na tela mesmo quando você não pode entrar, dizendo o que falta, porque ver a porta fechada é o que faz querer a chave.</p>
 
       <h3>Perguntar o nome</h3>
       <div class="linha"><span class="k">Quando aparece</span><span class="v">sempre que fala com você alguém que o jogo chama pela função</span></div>
@@ -6530,7 +6539,7 @@ const UI = {
       <div class="linha"><span class="k">Efeito secundário</span><span class="v">dados de chance do livro: pega se algum d6 der 6 (Ember 1 dado, Body Slam 3)</span></div>
       <div class="linha"><span class="k">Ordem</span><span class="v">prioridade primeiro · depois iniciativa: 1d6 na entrada + Destreza + Alerta</span></div>
       <div class="linha"><span class="k">Fuga</span><span class="v">Destreza + Atletismo do seu contra os do selvagem · empate é seu</span></div>
-      <div class="linha"><span class="k">Sem PP</span><span class="v">o Pokérole não tem PP: golpe não acaba · Éter (+1) e Elixir (+2) repõem Vontade, e o PP Up dá +1 de Vontade máxima</span></div>
+      <div class="linha"><span class="k">Sem PP</span><span class="v">o Pokérole não tem PP: golpe não acaba · Ether (+1) e Elixir (+2) repõem Vontade, e o PP Up dá +1 de Vontade máxima</span></div>
       <p class="sussurro">Duas adaptações pro jogo de um golpe por turno. No livro, o Pokémon de posto alto gasta a sobra da precisão em mais ações na mesma rodada; aqui ele age uma vez, então a sobra que vira crítico sobe com o posto. E não existe choque, e a esquiva não sai de graça: no livro ela é uma reação que gasta uma das ações da rodada; aqui, onde cada um age uma vez, ela custa 1 de Vontade. Minimize e Double Team, que no livro dão até cinco esquivas por rodada, aqui deixam ela de graça.</p>
 
       <h3>Vontade</h3>
@@ -6733,7 +6742,7 @@ const UI = {
       <div class="linha"><span class="k">Treinar</span><span class="v">25% de treinador · 12% de selvagem atraído pelo barulho · a briga vira o treino do dia</span></div>
       <div class="linha"><span class="k">Acampar</span><span class="v">18% de selvagem mexendo na mochila de noite</span></div>
       <div class="linha"><span class="k">Esperar</span><span class="v">15% de treinador · 10% de selvagem</span></div>
-      <div class="linha"><span class="k">Repelente</span><span class="v">segura o selvagem · não segura gente</span></div>
+      <div class="linha"><span class="k">Repel</span><span class="v">segura o selvagem · não segura gente</span></div>
       <p class="sussurro">Você não escolhe: acontece. Com o time inteiro caído, ninguém te para.</p>
 
       <h3>Quem treina na estrada</h3>
@@ -6980,7 +6989,7 @@ const UI = {
       <div class="linha"><span class="k">Onde</span><span class="v">nove cidades (Pallet não tem loja) e o saguão do Planalto, do lado do Centro · cada uma vende o que a cidade é</span></div>
       <div class="linha"><span class="k">Venda</span><span class="v">todo balcão compra pela metade do preço de tabela · ferramenta gasta vale ¾, ½ ou ¼ disso · quebrada, coisa da história sem preço e a mochila que você está usando não se vendem</span></div>
       <div class="linha"><span class="k">Compra</span><span class="v">a loja pergunta quantos antes de cobrar, até o que o dinheiro paga (99 no máximo) · ferramenta que não gasta, mapa e mochila se compram uma vez só</span></div>
-      <div class="linha"><span class="k">Como nos jogos</span><span class="v">Poké Ball e Potion desde Viridian · Repelente a partir de Cerulean · Super Potion a partir de Vermilion · Great Ball e Revive a partir de Lavender e Celadon · Ultra Ball em Fuchsia e Cinnabar · Full Heal em Fuchsia, Saffron e Cinnabar · Hyper Potion em Saffron e Cinnabar · Full Restore e Max Potion só no saguão do Planalto, como no Indigo Plateau</span></div>
+      <div class="linha"><span class="k">Como nos jogos</span><span class="v">Poké Ball e Potion desde Viridian · Repel a partir de Cerulean · Super Potion a partir de Vermilion · Great Ball e Revive a partir de Lavender e Celadon · Ultra Ball em Fuchsia e Cinnabar · Full Heal em Fuchsia, Saffron e Cinnabar · Hyper Potion em Saffron e Cinnabar · Full Restore e Max Potion só no saguão do Planalto, como no Indigo Plateau</span></div>
       <div class="linha"><span class="k">Remédios</span><span class="v">Potion +2 de HP · Super Potion +4 · Hyper Potion +14 · Max Potion, todo o HP · Full Restore, todo o HP e qualquer condição · Revive levanta quem desmaiou com metade do HP · Max Revive levanta com o HP cheio · Full Heal tira qualquer condição, o Antidote só veneno · em quem não precisa (HP cheio, de pé) o remédio não sai da mochila e, na luta, não gasta a vez</span></div>
       <div class="linha"><span class="k">Max Revive</span><span class="v">loja nenhuma vende, como nos jogos · sai do vasculhar no Caminho da Vitória e nas Seafoam, raro · de presente de quem é de confiança no PokéNav · na final do Torneio Aberto (1) e da Conferência (2) · o balcão compra por ${fmtDin(Math.round(PRECO_BASE['Max Revive'] / 2))} ₽</span></div>
       <div class="linha"><span class="k">Preço</span><span class="v">base × o multiplicador da cidade</span></div>
@@ -6988,7 +6997,7 @@ const UI = {
       <div class="linha"><span class="k">Mais caro</span><span class="v">Saffron (1,3×) e Cinnabar (1,25×)</span></div>
       <p class="sussurro">Pewter não vende Pokébola barata e Lavender não vende repelente, porque ninguém de Lavender vai pro mato. Pedra evolutiva só em quem tem: Celadon tem quase tudo, Cerulean tem a da Água, Cinnabar tem a do Fogo. O Link Cable fica na vitrine de pedras de Celadon e na Silph. O que a Pokédex Nacional destrava também aparece na prateleira depois.</p>
 
-      <h3>Cortar, atravessar, voar, forçar, iluminar</h3>
+      <h3>Cortar, atravessar, voar, forçar, iluminar, e o que se leva na mochila</h3>
       <div class="linha"><span class="k">Não existe HM</span><span class="v">nenhum Pokémon aprende "Corte" nem "Surf" neste jogo</span></div>
       <div class="linha"><span class="k">Cortar</span><span class="v">machado na mochila · 900 ₽ na ferragem de Pewter e no posto do Safári</span></div>
       <div class="linha"><span class="k">Quebrar pedra</span><span class="v">picareta na mochila · 1.100 ₽ na ferragem de Pewter</span></div>
@@ -6998,9 +7007,13 @@ const UI = {
       <div class="linha"><span class="k">Enxergar no escuro</span><span class="v">lanterna com pilha: cada uso gasta 1 Pilha · ou um Pokémon que emita luz, que não gasta</span></div>
       <div class="linha"><span class="k">Ferramenta que gasta</span><span class="v">machado e picareta aguentam 15 usos, a lanterna 20 · a mochila mostra nova, meio desgastada (¼), desgastada (½) e quebrando (¾) · no último uso quebra e fica na mochila até você descartar · quebrada não abre passagem, não dá dado e não vende · com a sua quebrada, a loja vende outra</span></div>
       <div class="linha"><span class="k">Ferramenta no vasculhar</span><span class="v">a do lugar dá +1 dado de Percepção e gasta um uso: machado em floresta e campo · picareta em caverna, montanha e vulcão · lanterna em caverna, gastando 1 Pilha</span></div>
+      <div class="linha"><span class="k">Corda</span><span class="v">desce e sobe onde não tem degrau · numa queda ou numa escalada da história, o tombo dói bem menos</span></div>
+      <div class="linha"><span class="k">Máscara de pó</span><span class="v">o vasculhar que falha em caverna, montanha e vulcão levanta pó e tira 1 de HP de quem não tem máscara (nunca o último)</span></div>
+      <div class="linha"><span class="k">Bota de borracha</span><span class="v">perto de cabo energizado, o choque da história tira 1 de HP em vez do golpe inteiro</span></div>
+      <div class="linha"><span class="k">Cobertor térmico</span><span class="v">acampar com ele dá +1 dado de Resistência · na montanha e nas Seafoam, quem dorme sem ele perde 2 de HP na noite (nunca o último) e o time recupera no máximo o do parcial · na noite fria da história, o frio dói menos</span></div>
       <div class="linha"><span class="k">Onde conferir</span><span class="v">a passagem fechada no mapa diz o que falta (machado, picareta, porte, luz) e quem do time já serve</span></div>
       <p class="sussurro">Metade disso é objeto e metade é o corpo do Pokémon. Machado e picareta são ferramenta de gente: qualquer um compra, ninguém precisa ensinar nada a ninguém. Atravessar, voar e forçar dependem do tamanho de quem está com você — um Pidgey não te levanta por mais nível que tenha, e um Lapras te atravessa no primeiro dia. Luz é a única que tem os dois caminhos: a lanterna resolve e acaba; Lanturn e Ampharos resolvem e não acabam.</p>
-      <p class="sussurro">Tem seis lugares no mapa que só abrem assim — um bambuzal plantado na Floresta de Viridian, uma parede de alvenaria dentro do Monte da Lua, o subsolo da Torre de Lavender, a ilhota no meio do rio de Cerulean, um contêiner virado pro muro no pátio de Vermilion e a ilha do sudoeste vista de cima. Nenhum é obrigatório pra terminar a jornada. Todos aparecem na tela mesmo quando você não pode entrar, dizendo o que falta, porque ver a porta fechada é o que faz querer a chave.</p>
+      <p class="sussurro">Tem oito lugares no mapa que só abrem assim — um bambuzal plantado na Floresta de Viridian, uma parede de alvenaria dentro do Monte da Lua, o subsolo da Torre de Lavender, a ilhota no meio do rio de Cerulean, um contêiner virado pro muro no pátio de Vermilion, a ilha do sudoeste vista de cima, e na pedreira de Pewter um buraco no fundo de uma fenda e a poeira de uma detonação. Nenhum é obrigatório pra terminar a jornada. Todos aparecem na tela mesmo quando você não pode entrar, dizendo o que falta, porque ver a porta fechada é o que faz querer a chave.</p>
 
       <h3>Perguntar o nome</h3>
       <div class="linha"><span class="k">Quando aparece</span><span class="v">sempre que fala com você alguém que o jogo chama pela função</span></div>

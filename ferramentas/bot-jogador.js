@@ -375,7 +375,7 @@ const SUSPEITO = [
       for (let i = 0; i < antes.length; i++) Estado.subirStatus(chaves[i % chaves.length]);
       j.dinheiro += 6000 + 900 * N;
       for (const [n, q] of [['Poké Ball', 10], ['Great Ball', 10], ['Ultra Ball', N >= 17 ? 6 : 2], ['Potion', 4], ['Super Potion', 6],
-        ['Hyper Potion', N >= 17 ? 4 : 0], ['Revive', 3], ['Full Heal', 2], ['Antidote', 2], ['Ração', 8], ['Repelente', 3], ['Mapa de Kanto', 1]])
+        ['Hyper Potion', N >= 17 ? 4 : 0], ['Revive', 3], ['Full Heal', 2], ['Antidote', 2], ['Ração', 8], ['Repel', 3], ['Mapa de Kanto', 1]])
         if (q) Estado.darItem(n, q);
       /* o caminho de quem jogou: a âncora de cada capítulo, pisada */
       const ancora = n => { const a = ANCORAS[n]; const l = a && (typeof a.local === 'function' ? a.local(d) : a.local); return l && l !== '*' ? l : null; };
@@ -1430,7 +1430,7 @@ const SUSPEITO = [
           .concat(typeof evolucaoPeloCabo === 'function' ? ['Link Cable'] : []);
         const serve = (nome, x) => !!x && !x.morto && (nome === 'Link Cable' ? !!evolucaoPeloCabo(x) : !!(pedrasDe(nome) || {})[x.dex]);
         /* pedra que nenhuma loja de cidade vende (o bazar de domingo não é
-           loja de cidade): a Moon Stone, e a Pedra do Sol antes da Nacional */
+           loja de cidade): a Moon Stone, e a Sun Stone antes da Nacional */
         const pedraRara = n => !Object.keys(LOJAS).some(c => c !== 'bazar_celadon' && catalogoDaCidade(c).some(([x]) => x === n));
         /* o mais forte de pé vai na frente: o Vito entrava no ginásio do
            Blaine com o Graveler 25 (o inicial) na frente do Golbat 65 e
@@ -1714,7 +1714,7 @@ const SUSPEITO = [
              andava com 9 lanternas, 11 cordas e 11 Águas Frescas, 0 ₽ e o
              time faminto. Ração, Pokébola e o que cura HP não saem */
           const FICA = {'Lanterna':1, 'Machado':1, 'Picareta':1, 'Corda':2, 'Máscara de pó':1, 'Pilha':3};
-          const NUNCA = /Ração|Ball|Potion|Revive|Restore|Éter|Elixir|Ether|PP Up|Rare Candy|Repel|^Ovo$/;
+          const NUNCA = /Ração|Ball|Potion|Revive|Restore|Elixir|Ether|PP Up|Rare Candy|Repel|^Ovo$/;
           if (typeof Cidade !== 'undefined' && Cidade.vendaveis)
             for (const v of Cidade.vendaveis()){
               const i = ITENS_INFO[v.nome] || {};

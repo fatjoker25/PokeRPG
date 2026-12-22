@@ -545,8 +545,8 @@ const CONTATOS = [
       fala('Blaine', 'Eu parei em setenta e nove porque passei trinta anos provando coisa dentro de laboratório, em vez de andar.', 'baixo'),
       fala('Blaine', 'Você fez andando. Isso responde a pergunta.')
     ],
-    recompensa:d=>{ Estado.darItem('Pedra do Fogo', 1); Estado.darItem('Ultra Ball', 2);
-      return [{tipo:'item', texto:'Recebeu 1× Pedra do Fogo e 2× Ultra Ball.'}]; },
+    recompensa:d=>{ Estado.darItem('Fire Stone', 1); Estado.darItem('Ultra Ball', 2);
+      return [{tipo:'item', texto:'Recebeu 1× Fire Stone e 2× Ultra Ball.'}]; },
     rep:{eixo:'bom', delta:2, motivo:'Passou de oitenta espécies catalogadas a pé', notorio:true},
     marca:'blaine_ouviu_os_oitenta'
   },
@@ -839,8 +839,8 @@ const CONTATOS = [
       fala('Xavi', 'Passou pouca gente e muito Pokémon. Semana boa.'),
       fala('Xavi', 'A Ylva achou repelente jogado no trecho 17, lacrado ainda. A gente não usa. Vai pra você.')
     ],
-    efeito:d=>{ Estado.darItem('Repelente', 2);
-      return [{tipo:'item', texto:'Ele manda 2× Repelente pelo Centro, com a data em que foram achados escrita na tampa.'}]; }
+    efeito:d=>{ Estado.darItem('Repel', 2);
+      return [{tipo:'item', texto:'Ele manda 2× Repel pelo Centro, com a data em que foram achados escrita na tampa.'}]; }
   }
 },
 {

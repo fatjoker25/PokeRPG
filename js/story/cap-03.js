@@ -527,7 +527,7 @@ c3_soltar:{
     'O fio cede. O nó era bom, feito por quem sabe.',
     'O Pikachu não corre. Fica ali, tremendo, olhando a pata que não sabe mais como usar.'
   ],
-  ef:{hp:-3, causa:'Choque ao soltar o Pikachu', flag:'soltou_o_pikachu',
+  ef:{hp:d=>Campo.isolar().pode ? -1 : -3, causa:'Choque ao soltar o Pikachu', flag:'soltou_o_pikachu',
       rep:{eixo:'bom',delta:2,motivo:'Libertou um Pokémon preso por caçadores'},
       registrar:'Libertou o Pikachu da armadilha.'},
   escolhas:[

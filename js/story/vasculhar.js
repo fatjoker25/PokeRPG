@@ -29,7 +29,7 @@ const ACHADOS_VASCULHAR = {
     {t:'Uma placa de madeira caída, com a seta apontando pro chão. Você endireita. Ninguém vai saber que foi você.'},
     {t:'Barulho de capim sendo mastigado, de noite, perto demais. Quando você chega perto, só tem o capim.', rastro:[19, 20, 29, 32], so:'noite'},
     {t:'Uma fileira de montinhos de terra mexidos, todos do mesmo lado. Alguém cava aqui toda manhã, e cava direito.', rastro:[27, 28]},
-    {t:'Um frasco de Água Fresca esquecido no muro de pedra, ainda gelado da sombra.', item:['Água Fresca', 1]},
+    {t:'Um frasco de Fresh Water esquecido no muro de pedra, ainda gelado da sombra.', item:['Fresh Water', 1]},
     {t:'Um Rattata atravessa a trilha carregando uma casca de pão maior que ele, e não para pra você.', rastro:[19], so:'dia'},
     {t:'Olhos acesos no capim, baixos, uns dez pares. Quando você dá um passo, apagam todos ao mesmo tempo.', rastro:[19, 20], so:'noite'}
   ],
@@ -48,7 +48,7 @@ const ACHADOS_VASCULHAR = {
     {t:'O cogumelo grande no pé da árvore tem um Paras debaixo, e o Paras te olha como quem pede pra você não pisar.', rastro:[46]},
     {t:'Um Oddish enterrado até as folhas, dormindo de dia, com cara de quem não quer ser acordado.', rastro:[43], so:'dia'},
     {t:'Um Oddish andando sozinho no meio da trilha, de noite, sem pressa nenhuma, pra lugar nenhum.', rastro:[43], so:'noite'},
-    {t:'Uma folha larga e lisa, verde demais, presa entre duas pedras. Quando você pega, ela está quente.', item:['Pedra da Folha', 1], raro:true}
+    {t:'Uma folha larga e lisa, verde demais, presa entre duas pedras. Quando você pega, ela está quente.', item:['Leaf Stone', 1], raro:true}
   ],
   montanha:[
     {t:'Pedra rolada recente, ainda com a terra úmida embaixo. Alguém grande passou rolando.', rastro:[74, 75, 95]},
@@ -59,7 +59,7 @@ const ACHADOS_VASCULHAR = {
     {t:'Um Geodude parado no meio da trilha, que você toma por pedra até ele piscar.', rastro:[74]},
     {t:'Um ninho de Spearow num buraco do paredão, vazio, com três penas e um botão de camisa.', rastro:[21]},
     {t:'O vento aqui em cima traz um grito curto de longe, de bicada em cima de bicada. Spearow brigando.', rastro:[21, 22], so:'dia'},
-    {t:'Uma garrafa de Água Fresca no pé de uma placa de altitude. Quem deixou sabia que alguém ia precisar.', item:['Água Fresca', 1]},
+    {t:'Uma garrafa de Fresh Water no pé de uma placa de altitude. Quem deixou sabia que alguém ia precisar.', item:['Fresh Water', 1]},
     {t:'Pedrinhas soltas caindo do alto, uma por vez, ritmadas. Alguma coisa está descendo devagar.', rastro:[74, 66]},
     {t:'Um Mankey sentado numa pedra alta te olha com raiva de nada, e depois com raiva de você.', rastro:[56], so:'dia'},
     {t:'Pegadas fundas na terra batida, de três dedos. Grandes. Indo pro alto.', rastro:[111, 95, 66]},
@@ -76,7 +76,7 @@ const ACHADOS_VASCULHAR = {
     {t:'Um Geodude encaixado num buraco da parede, tão bem encaixado que você só vê porque ele tosse poeira.', rastro:[74]},
     {t:'Marcas de raspado na pedra, em círculo, como se alguém tivesse girado no lugar muitas vezes.', rastro:[95, 66]},
     {t:'Um Paras subindo a parede devagar, levando um cogumelo nas costas que é maior que ele.', rastro:[46]},
-    {t:'Uma Repelente pela metade, encostada numa pedra, com a tampa amarrada com barbante.', item:['Repelente', 1]},
+    {t:'Um Repel pela metade, encostado numa pedra, com a tampa amarrada com barbante.', item:['Repel', 1]},
     {t:'O ar aqui dentro esfria de repente, num ponto só, e esquenta de novo dois passos depois. Ninguém sabe explicar isso.'},
     {t:'Um Onix passa do outro lado da galeria. Você só ouve: pedra arrastando em pedra por um minuto inteiro.', rastro:[95]}
   ],
@@ -92,7 +92,7 @@ const ACHADOS_VASCULHAR = {
     {t:'Um brilho verde-azulado na água, de noite, que acende onde a onda bate. Não é reflexo de nada.', rastro:[170, 72], so:'noite'},
     {t:'Pegadas na areia molhada que entram no mar e não saem.', rastro:[60, 79, 86]},
     {t:'Um Krabby enterrado até os olhos, esperando alguma coisa passar. Você não é o que ele espera.', rastro:[98]},
-    {t:'Uma pedra azul lisa, molhada mesmo depois de você secar com a camisa.', item:['Pedra da Água', 1], raro:true},
+    {t:'Uma pedra azul lisa, molhada mesmo depois de você secar com a camisa.', item:['Water Stone', 1], raro:true},
     {t:'Um Slowpoke com a cauda na água há tanto tempo que tem alga crescendo nela.', rastro:[79]},
     {t:'Um barco de pesca virado na areia, e embaixo dele uma Super Potion num balde.', item:['Super Potion', 1]}
   ],
@@ -114,7 +114,7 @@ const ACHADOS_VASCULHAR = {
     {t:'Um Magnemite grudado numa porta de metal, zumbindo, como quem tenta abrir com a força do pensamento.', rastro:[81]},
     {t:'Uma esfera de metal rolando sozinha pelo corredor — não: um Voltorb, que para quando você para.', rastro:[100]},
     {t:'Na sala de controle, um painel ainda acende uma luz verde, uma só, sem motivo.'},
-    {t:'Uma pedra amarela que dá choque de leve quando você encosta.', item:['Pedra do Trovão', 1], raro:true},
+    {t:'Uma pedra amarela que dá choque de leve quando você encosta.', item:['Thunder Stone', 1], raro:true},
     {t:'Pegadas de bota no pó, de muito tempo atrás, e por cima delas pegadas de três dedos, de ontem.', rastro:[100, 101, 125]},
     {t:'Uma Super Potion no armário de primeiros socorros da usina, a única coisa que ninguém levou.', item:['Super Potion', 1]},
     {t:'O zumbido aqui dentro muda de tom quando você chega perto da parede norte. Tem alguma coisa grande dormindo do outro lado.'}
@@ -125,16 +125,16 @@ const ACHADOS_VASCULHAR = {
     {t:'Risada baixinha atrás de uma lápide. Quando você olha, só a lápide.', rastro:[92], so:'noite'},
     {t:'Flor nova em cima de cada lápide do corredor, todas iguais. Alguém vem aqui todo dia.'},
     {t:'Um Cubone sentado num degrau, segurando o osso no colo como quem segura alguma coisa que não é osso.', rastro:[104]},
-    {t:'Uma Água Fresca deixada como oferenda, que você não pega. Do lado, uma outra, aberta, com bilhete: "pra quem precisar".', item:['Água Fresca', 1]},
+    {t:'Uma Fresh Water deixada como oferenda, que você não pega. Do lado, uma outra, aberta, com bilhete: "pra quem precisar".', item:['Fresh Water', 1]},
     {t:'Um Gastly passa através da parede bem na sua frente e volta, como quem esqueceu alguma coisa.', rastro:[92], so:'noite'},
     {t:'Incenso queimando sozinho num canto que não tem ninguém.'}
   ],
   vulcao:[
     {t:'Pedra preta brilhante, quente na palma da mão. Debaixo dela, a terra está morna.', rastro:[58, 77, 126]},
     {t:'Pegadas de casco na cinza fresca, uma atrás da outra, galopando.', rastro:[77, 78]},
-    {t:'Uma pedra vermelha com um fogo pequeno preso dentro, que não queima a sua mão.', item:['Pedra do Fogo', 1], raro:true},
+    {t:'Uma pedra vermelha com um fogo pequeno preso dentro, que não queima a sua mão.', item:['Fire Stone', 1], raro:true},
     {t:'Um Slugma — não, uma poça de rocha derretida que se mexe. É um Slugma.', rastro:[218]},
-    {t:'Um frasco de Água Fresca dentro de uma caixa térmica de pesquisador. A etiqueta diz "NÃO ABRIR". Você abre.', item:['Água Fresca', 1]},
+    {t:'Um frasco de Fresh Water dentro de uma caixa térmica de pesquisador. A etiqueta diz "NÃO ABRIR". Você abre.', item:['Fresh Water', 1]},
     {t:'Uma rachadura no chão solta vapor em intervalos certos, de quarenta em quarenta segundos. Você conta três vezes.'},
     {t:'Um Growlithe sentado no alto de uma pedra, vigiando, que late uma vez quando te vê e não late mais.', rastro:[58]}
   ]

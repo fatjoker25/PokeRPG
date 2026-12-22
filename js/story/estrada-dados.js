@@ -137,7 +137,7 @@ const TREINADORES_ESTRADA = [
        '"Achei uma coisa que brilha no fundo de uma fenda. Não sei o que é. Você que sabe dessas coisas."',
        '"Deixei no Centro pra você. Se for pedra comum, pelo menos é bonita."'
      ],
-     efeito:d=>{ const pedra = Dados.escolher(['Moon Stone','Pedra do Trovão','Pedra da Folha']);
+     efeito:d=>{ const pedra = Dados.escolher(['Moon Stone','Thunder Stone','Leaf Stone']);
        Estado.darItem(pedra, 1); return [{tipo:'item', texto:`Ele deixou uma ${pedra} no balcão do Centro, no seu nome.`}]; }}}},
 
 /* ── Monte da Lua ───────────────────────────────────────── */
@@ -433,7 +433,7 @@ const TREINADORES_ESTRADA = [
        '"Tá virando pro sul. Quando vira pro sul os Pokémon ficam agitados e fogem de repelente."',
        '"Eu mandei uns pra você. Usa na rota comprida."'
      ],
-     efeito:d=>{ Estado.darItem('Repelente', 3); return [{tipo:'item', texto:'Ele manda 3× Repelente pelo Centro.'}]; }}}},
+     efeito:d=>{ Estado.darItem('Repel', 3); return [{tipo:'item', texto:'Ele manda 3× Repel pelo Centro.'}]; }}}},
 {id:'sheila', local:'rota13', classe:'Beldade', arq:'beauty', artigo:'uma', nome:'Sheila',
  times:[[43,69], [44,70,114], [44,70,114,103], [182,71,114,103,192]], reserva:[191,187],
  abre:'"Eu vim pela cerca baixa porque o vento arruma o cabelo. Você veio por quê? Tanto faz. Luta."',

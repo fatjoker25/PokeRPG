@@ -223,6 +223,23 @@ fechada é o que faz querer a chave.
 Cena nova que dependa disso entra em `js/story/campo.js`, com `portaDeCampo()`
 pro rótulo que muda sozinho. `ferramentas/chk-campo.js` confere.
 
+E quatro coisas de gente que não abrem caminho no mapa, mas pesam: a
+**corda** (`Campo.descer()`), a **máscara de pó** (`respirar()`), a
+**bota de borracha** (`isolar()`) e o **cobertor térmico**
+(`aquecer()`). Elas vendiam efeito que não existia, e hoje cada uma
+tem: a corda abre o buraco no fundo da fenda da pedreira (capítulo 4)
+e amacia a escalada da onda (13) e o muro do portão verde (29); a
+máscara abre a poeira da detonação (4) e segura o pó do vasculhar que
+falha em caverna, montanha e vulcão (`AMBIENTES_DE_POEIRA`, que tira 1
+de HP de quem não tem); a bota segura o choque do Pikachu (3), do cabo
+do Monte da Lua (5) e da seccionadora da usina (10); o cobertor
+segura o frio de Fuchsia e da travessia das Seafoam (13) e a noite no
+concreto do galpão (10), e no acampar dá +1 dado de Resistência — na
+montanha e nas Seafoam (`AMBIENTES_FRIOS`, `LUGARES_FRIOS`) quem dorme
+sem ele perde 2 de HP e o time recupera no máximo o do parcial. Cena
+nova que machuca por queda, poeira, choque ou frio pergunta pela
+capacidade no `hp` (`hp:d=>Campo.isolar().pode ? -1 : -4`).
+
 ## A arena sai do lugar
 São **duas coisas separadas**, e confundir as duas dá bug:
 
@@ -411,6 +428,14 @@ sozinha — e é por ser silencioso que precisa de script.
 Ícones em `sprites_nds/items/`, 30×30. `ITEM_SPRITE` (em `js/data/sprites.js`)
 vai do nome que **o jogo** usa pro arquivo, e só entra item com equivalente
 exato nos jogos.
+
+**Item que existe nos jogos tem o nome dos jogos**: Fire Stone, Water
+Stone, Thunder Stone, Leaf Stone, Sun Stone, Repel, Ether e Fresh Water
+saíram de "Pedra do Fogo", "Repelente", "Éter" e "Água Fresca", que
+destoavam da Moon Stone e do Potion do lado (o `ITEM_NOVO` converte o
+save). Na fala e na narração o substantivo comum continua português
+("vende mais repelente que Poké Ball"). A TM diz a geração na mochila
+(Red/Blue ou Gold/Silver), porque o número se repete entre elas.
 
 **Item de segurar é sempre um dos jogos**, com o nome e o ícone deles:
 Leftovers, Focus Band, Muscle Band, Wise Glasses, Eviolite, Quick Claw,
@@ -1407,7 +1432,7 @@ de relance ("funciona", "nada", "falta item"), o "Em quem?" lista
 quem falta segurar desligado, e `UI.aplicarCabo(uid)` gasta o cabo.
 
 - **O preço é o da pedra rara** (6.000 de tabela, como a Moon Stone e a
-  Pedra do Sol): o que sai do cabo é um Alakazam, um Gengar, um Machamp
+  Sun Stone): o que sai do cabo é um Alakazam, um Gengar, um Machamp
   ou um Golem. Vende na vitrine de pedras da Grande Loja de Celadon (4º
   andar) e na Silph de Saffron.
 - **Os quatro itens** são segurados dos jogos, com o ícone e o efeito
@@ -1525,7 +1550,7 @@ dessas fontes, senão fica impossível de ter.
 
 Loja de vários andares só mostra, em cada andar, o que está na lista
 **daquele andar**. Item que entra no catálogo depois (`ESTOQUE_NACIONAL`)
-tem que estar também num andar, senão nunca aparece — a Pedra do Sol ficou
+tem que estar também num andar, senão nunca aparece — a Sun Stone ficou
 invisível assim até alguém olhar.
 
 Toda batalha contra treinador paga. Cena de vitória com `ef.dinheiro` já é
@@ -1573,7 +1598,7 @@ falta pra ficha aparecer inteira (`mapaInfo(id, tocou)`).
 Andar por rota é estar sujeito a ela: entrar numa rota, sair dela, vasculhar,
 treinar e acampar podem virar briga sem o jogador escolher. As chances moram no topo de `js/story/estrada.js`
 (`CHANCE_TREINADOR`, `CHANCE_SELVAGEM_SURGE`) e estão na folha de regras.
-Repelente segura selvagem, não gente.
+Repel segura selvagem, não gente.
 
 Briga que interrompe outra coisa segue a outra coisa depois: quem a começou
 põe o que vem a seguir em `Jogo.depoisDaEstrada`, e o fim de briga livre

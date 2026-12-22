@@ -148,7 +148,7 @@ const ITENS_INFO = {
   'Full Restore':{tipo:'cura', valor:999, inteiro:true, tiraCondicao:true, cat:'Recuperação',
                   ficha:'Todo o HP e qualquer condição (veneno, queimadura, paralisia, sono, confusão) de um Pokémon · em combate gasta o turno · não age em desmaiado',
                   desc:'O Max Potion e o Full Heal no mesmo frasco. Só se acha no saguão do Planalto, e todo mundo ali sabe por quê.'},
-  'Água Fresca': {tipo:'cura', valor:4, cat:'Recuperação',
+  'Fresh Water': {tipo:'cura', valor:4, cat:'Recuperação',
                   ficha:'+4 HP em um Pokémon · em combate gasta o turno',
                   desc:'Garrafa de máquina. Funciona melhor que devia, e ninguém sabe explicar.'},
   'Revive':      {tipo:'revive', cat:'Recuperação',
@@ -168,7 +168,7 @@ const ITENS_INFO = {
   'PP Up':       {tipo:'vontadeMais', cat:'Recuperação',
                   ficha:'+1 de Vontade máxima num Pokémon, pra sempre · até 3 vezes no mesmo',
                   desc:'Um pó num frasquinho que ninguém sabe explicar direito e que funciona.'},
-  'Éter':        {tipo:'vontade', valor:1, cat:'Recuperação',
+  'Ether':        {tipo:'vontade', valor:1, cat:'Recuperação',
                   ficha:'+1 de Vontade num Pokémon',
                   desc:'Frasco pequeno. Devolve um pouco da teimosia que a luta gastou.'},
   'Elixir':      {tipo:'vontade', valor:2, cat:'Recuperação',
@@ -188,7 +188,7 @@ const ITENS_INFO = {
   'Boneco':      {tipo:'fuga', cat:'Campo',
                   ficha:'Fuga garantida de encontro selvagem · não funciona contra treinador',
                   desc:'Um boneco de pano com cara de Substitute. Serve pra jogar e sair andando.'},
-  'Repelente':   {tipo:'repelente', valor:3, cat:'Campo',
+  'Repel':   {tipo:'repelente', valor:3, cat:'Campo',
                   ficha:'Nenhum encontro ao procurar por 3 períodos',
                   desc:'Cheiro forte, dura uns três períodos. O mato fica mais quieto em volta.'},
 
@@ -198,23 +198,23 @@ const ITENS_INFO = {
                       desc:'Morna ao toque, pesada demais para o tamanho, com superfície de vidro fosco.',
                       sabido:{viu_o_circulo:'Trinta e dois ficaram em círculo olhando uma dessas por quarenta minutos.',
                               usou_pedra:'Você já viu uma dessas mudar um corpo inteiro em quatro segundos.'}},
-  'Pedra do Fogo':   {tipo:'pedra', cat:'Evolução',
+  'Fire Stone':   {tipo:'pedra', cat:'Evolução',
                       ficha:'Evolui Vulpix, Growlithe e Eevee (→ Flareon) · consumida no uso',
                       desc:'Alaranjada, com um ponto de luz no meio que não vem de lugar nenhum.',
                       sabido:{usou_pedra:'Você já viu uma dessas mudar um corpo inteiro em quatro segundos.'}},
-  'Pedra da Água':   {tipo:'pedra', cat:'Evolução',
+  'Water Stone':   {tipo:'pedra', cat:'Evolução',
                       ficha:'Evolui Poliwhirl, Shellder, Staryu e Eevee (→ Vaporeon) · consumida no uso',
                       desc:'Azul-escura. Fria mesmo depois de horas no bolso.',
                       sabido:{usou_pedra:'Você já viu uma dessas mudar um corpo inteiro em quatro segundos.'}},
-  'Pedra do Trovão': {tipo:'pedra', cat:'Evolução',
+  'Thunder Stone': {tipo:'pedra', cat:'Evolução',
                       ficha:'Evolui Pikachu e Eevee (→ Jolteon) · consumida no uso',
                       desc:'Amarela, com estática. Ela levanta o pelo do seu braço de dez centímetros.',
                       sabido:{usou_pedra:'Você já viu uma dessas mudar um corpo inteiro em quatro segundos.'}},
-  'Pedra da Folha':  {tipo:'pedra', cat:'Evolução',
+  'Leaf Stone':  {tipo:'pedra', cat:'Evolução',
                       ficha:'Evolui Gloom, Weepinbell e Exeggcute · consumida no uso',
                       desc:'Verde e lascada como pedra de rio. Cheira a mato cortado.',
                       sabido:{usou_pedra:'Você já viu uma dessas mudar um corpo inteiro em quatro segundos.'}},
-  'Pedra do Sol':    {tipo:'pedra', cat:'Evolução',
+  'Sun Stone':    {tipo:'pedra', cat:'Evolução',
                       ficha:'Evolui Sunkern e Gloom (→ Bellossom) · consumida no uso',
                       desc:'Laranja e morna por dentro, como seixo que passou o dia inteiro no sol. Não esfria.',
                       sabido:{usou_pedra:'Você já viu uma dessas mudar um corpo inteiro em quatro segundos.'}},
@@ -349,10 +349,10 @@ for (const [nome, {cor, desc}] of Object.entries(BOLSAS_VENDIDAS)){
 
 /* Pedra → pares de evolução (só espécies de nivelEvo 0) */
 const PEDRAS = {
-  'Pedra do Fogo':   {37:38, 58:59, 133:136},
-  'Pedra da Água':   {61:62, 90:91, 120:121, 133:134},
-  'Pedra do Trovão': {25:26, 133:135},
-  'Pedra da Folha':  {44:45, 70:71, 102:103},
+  'Fire Stone':   {37:38, 58:59, 133:136},
+  'Water Stone':   {61:62, 90:91, 120:121, 133:134},
+  'Thunder Stone': {25:26, 133:135},
+  'Leaf Stone':  {44:45, 70:71, 102:103},
   'Moon Stone':      {30:31, 33:34, 35:36, 39:40}
 };
 
@@ -366,7 +366,7 @@ const EVO_TROCA = {64:65, 67:68, 75:76, 93:94};
    garante que um Onix trocado em Kanto volte Onix.
    ============================================================ */
 const PEDRAS_JOHTO = {
-  'Pedra do Sol':    {44:182, 191:192}  /* Gloom -> Bellossom, Sunkern -> Sunflora */
+  'Sun Stone':    {44:182, 191:192}  /* Gloom -> Bellossom, Sunkern -> Sunflora */
 };
 
 function pedrasDe(nome){
@@ -1431,6 +1431,11 @@ const Estado = {
         'Resto de Ração':'Leftovers', 'Faixa Firme':'Focus Band', 'Punho de Ferro':'Muscle Band',
         'Óculos Grossos':'Wise Glasses', 'Colete de Lona':'Eviolite', 'Botina Leve':'Quick Claw',
         'Sino Calmante':'Soothe Bell', 'Amuleto de Moeda':'Amulet Coin',
+        /* as pedras, o repelente, o éter e a água ficaram com o nome dos
+           jogos, como a Moon Stone e o Potion do lado deles */
+        'Pedra do Fogo':'Fire Stone', 'Pedra da Água':'Water Stone', 'Pedra do Trovão':'Thunder Stone',
+        'Pedra da Folha':'Leaf Stone', 'Pedra do Sol':'Sun Stone', 'Repelente':'Repel', 'Éter':'Ether',
+        'Água Fresca':'Fresh Water',
         /* a cor saiu do nome: a bolsa e o item de história mostram a cor
            no desenho */
         'Mochila Preta':'Mochila sem marca',

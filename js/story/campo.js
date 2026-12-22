@@ -1,7 +1,7 @@
 /* ============================================================
    O MUNDO PEDE O QUE VOCÊ TEM
 
-   Seis lugares do mapa que só abrem com uma capacidade de campo.
+   Oito lugares do mapa que só abrem com uma capacidade de campo.
    Nenhum deles é obrigatório pra terminar a jornada — todos são
    coisa que fica fechada pra quem não tem, e que o jogo mostra
    fechada, dizendo o que falta, em vez de esconder a opção.
@@ -386,4 +386,103 @@ c16_chegou_voando:{
    texto:portaDeCampo('Pensar em chegar lá sem barco nenhum.', ()=>Campo.voar(), 'um voador de grande porte')},
   {de:'c16_velho_de_novo', para:'c16_por_cima',
    texto:portaDeCampo('Pensar em chegar lá sem barco nenhum.', ()=>Campo.voar(), 'um voador de grande porte')}
+]);
+
+/* ------------------------------------------------------------
+   7. DESCER — a fenda da pedreira de Pewter, capítulo 4
+   ------------------------------------------------------------ */
+enxertarCampo(4, {
+
+c4_o_fundo_da_fenda:{
+  texto:[
+    'No fundo da câmara, atrás de onde as gaiolas estavam, o chão acaba num buraco redondo, da largura de um ombro, que desce reto.',
+    'Você joga uma pedrinha e conta. Ela bate em alguma coisa dura depois de um segundo inteiro.',
+    d=>Campo.descer().pode
+      ? 'A corda vai amarrada numa ponta de rocha que já tem a marca de outra corda, gasta, de muito tempo atrás. Oito metros de descida, com os Zubat se apertando no teto acima da sua cabeça.'
+      : 'Sem corda, o buraco é só um buraco: oito metros de rocha lisa, sem degrau e sem nada onde pôr o pé.'
+  ],
+  ef:{flag:'achou_o_buraco_da_fenda', registrar:'No fundo da fenda da pedreira há um buraco que desce reto, uns oito metros.'},
+  escolhas:[
+    {texto:'Descer pela corda.', vai:'c4_embaixo_da_fenda', cond:d=>Campo.descer().pode},
+    {texto:'Voltar pra câmara das gaiolas.', vai:'c4_fenda'}
+  ]
+},
+
+c4_embaixo_da_fenda:{
+  texto:[
+    'Embaixo é uma galeria baixa, onde só se anda agachad{o|a}, e a parede do fundo não é da cor do resto da montanha.',
+    'É uma camada mais clara, de pedra que esfarela, e dentro dela tem conchas. Espiral sobre espiral, do tamanho de uma unha até o tamanho de uma mão, prensadas na pedra como se alguém tivesse guardado.',
+    d=>d.flags.levou_a_concha_da_fenda
+      ? 'No lugar da concha que você levou ficou o molde dela, liso, com as voltas da espiral marcadas por dentro.'
+      : 'Uma delas está quase solta. A detonação de vinte em vinte minutos vem fazendo esse trabalho por você, faz anos.',
+    'No chão, a outra corda, a de quem desceu antes, apodreceu enrolada do jeito que ficou.'
+  ],
+  ef:{flag:'viu_as_conchas_da_fenda',
+      registrar:'Embaixo da fenda da pedreira há uma camada de pedra clara cheia de conchas em espiral.'},
+  escolhas:[
+    {texto:'Soltar a concha e levar.', vai:'c4_fenda', cond:d=>!d.flags.levou_a_concha_da_fenda,
+     ef:{umaVez:'c4_concha_da_fenda', itens:{'Fóssil de Hélice':1}, flag:'levou_a_concha_da_fenda',
+         registrar:'Levou uma concha em espiral da camada clara embaixo da fenda da pedreira de Pewter.'}},
+    {texto:'Subir pela corda.', vai:'c4_fenda'}
+  ]
+}
+
+}, [
+  {de:'c4_fenda', para:'c4_o_fundo_da_fenda',
+   texto:portaDeCampo('Olhar o buraco no fundo da câmara.', ()=>Campo.descer(), 'uma corda')}
+]);
+
+/* ------------------------------------------------------------
+   8. RESPIRAR — a poeira da detonação, capítulo 4
+   ------------------------------------------------------------ */
+enxertarCampo(4, {
+
+c4_dentro_da_poeira:{
+  texto:[
+    'A poeira desce pela encosta em onda, e quem está na mureta do mirante dá dois passos pra trás. Você vai pra frente.',
+    d=>Campo.respirar().pode
+      ? 'A máscara de pó vai no rosto antes do primeiro passo. Dentro da nuvem a luz fica marrom e o som fica abafado, e o ar passa pelo filtro com gosto de nada.'
+      : 'Três passos dentro da nuvem e a garganta fecha. Pó de pedra é fino como farinha, entra pelo nariz e pela boca e não sai. Você volta tossindo, de olho ardendo, e ninguém lá embaixo te viu.'
+  ],
+  escolhas:[
+    {texto:'Descer até a bancada que acabou de cair.', vai:'c4_a_bancada_nova', cond:d=>Campo.respirar().pode},
+    {texto:'Voltar pra mureta.', vai:'c4_pedreira_mirante'}
+  ]
+},
+
+c4_a_bancada_nova:{
+  texto:[
+    'A bancada nova é um degrau de pedra recém-partida, ainda morna do estouro, com pedaço de rocha do tamanho de geladeira espalhado em leque.',
+    'No meio do leque, enterrado até a cintura, tem um Geodude.',
+    'Não está ferido de um jeito que dá pra ver. Está parado, com os dois braços em volta da cabeça, do jeito que eles ficam quando o mundo cai em cima.',
+    'Lá em cima a escavadeira já está descendo a rampa, pra entrar antes de a poeira assentar.'
+  ],
+  ef:{flag:'desceu_na_bancada_nova',
+      registrar:'Desceu de máscara na poeira da detonação e achou um Geodude enterrado até a cintura na bancada nova da pedreira.'},
+  escolhas:[
+    {texto:'Cavar em volta dele e tirar ele dali.', vai:'c4_tirou_o_geodude',
+     ef:{rep:{eixo:'bom', delta:2, motivo:'Tirou um Geodude soterrado da bancada da pedreira antes da escavadeira.'}}},
+    {texto:'Sair antes que a escavadeira chegue.', vai:'c4_pedreira_mirante'}
+  ]
+},
+
+c4_tirou_o_geodude:{
+  texto:[
+    'Ele pesa como pedra, porque é pedra, e você leva onze minutos pra subir a encosta com ele no colo, de máscara, sem enxergar onde pisa.',
+    'Do lado de fora da cerca, na borda, você põe ele no chão. Ele demora pra soltar a cabeça.',
+    'Quando solta, olha pra você, depois pro buraco, e não sai do lugar.',
+    'Lá atrás a sirene toca três vezes. A parede onde ele morava caiu na detonação de agora há pouco.'
+  ],
+  escolhas:[
+    {texto:'Chamar ele pra vir junto.', vai:'c4_pedreira_mirante',
+     ef:{umaVez:'c4_geodude_da_bancada',
+         pokemon:{dex:74, nivel:12, opcoes:{moral:55, historia:'Saiu da poeira de uma detonação na pedreira de Pewter, no seu colo.'}},
+         registrar:'O Geodude da bancada nova veio junto.'}},
+    {texto:'Deixar ele ali, na borda, e ir embora.', vai:'c4_pedreira_mirante'}
+  ]
+}
+
+}, [
+  {de:'c4_pedreira_detonacao', para:'c4_dentro_da_poeira',
+   texto:portaDeCampo('Entrar na poeira antes de ela assentar.', ()=>Campo.respirar(), 'uma máscara de pó')}
 ]);

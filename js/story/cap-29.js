@@ -405,13 +405,13 @@ c29_nao_entrou:{
 c29_pulou_o_muro:{
   texto:[
     'Dois metros e meio com caco de vidro em cima é um muro sério, e a solução é a de sempre: o cobertor dobrado em quatro por cima do vidro e a força dos braços, que você não tem toda.',
-    'Você cai do outro lado num quintal cimentado e machuca o tornozelo na aterrissagem, não muito.',
+    ()=>Campo.descer().pode ? 'Lá em cima você passa a corda por uma grade do portão e desce por ela até um quintal cimentado, sem pular.' : 'Você cai do outro lado num quintal cimentado e machuca o tornozelo na aterrissagem, não muito.',
     'O quintal tem: um varal sem roupa, um tanque, e uma construção baixa de alvenaria no fundo, sem janela, com uma porta de ferro e um exaustor.',
     'A porta de ferro não tem cadeado. Tem tranca do lado de fora, que é a informação: quem tranca por fora não está se protegendo do que está dentro. Está impedindo de sair.',
     'E de dentro vem o som.',
     'Muita coisa viva no mesmo lugar, abafada por alvenaria, parando toda de uma vez quando você põe a mão na tranca.'
   ],
-  ef:{hp:-3, causa:'Queda do muro do portão verde',
+  ef:{hp:d=>Campo.descer().pode ? 0 : -3, causa:'Queda do muro do portão verde',
       flag:['pulou_o_muro_verde','sabe_do_lote_unico'],
       rep:{eixo:'ruim', delta:1, motivo:'Invadiu o quintal de uma casa em Cerulean.'},
       registrar:'Pulou o muro do portão verde. Nos fundos há uma construção sem janela, trancada por fora.'},

@@ -1671,7 +1671,7 @@ c10_falou_no_poco:{
 c10_desligou:{
   texto:[
     'Você acha a chave seccionadora geral, que é uma alavanca de metro e meio com contrapeso, num suporte pintado de vermelho.',
-    d=>Estado.contaItem('Luva de eletricista')>0 ? 'Você calça a luva classe 2 antes, que sobra três dedos e é a melhor decisão da noite.' : 'Você não tem luva. Você pega numa alavanca de seccionadora de alta tensão com as mãos que tem.',
+    d=>Estado.contaItem('Luva de eletricista')>0 ? 'Você calça a luva classe 2 antes, que sobra três dedos e é a melhor decisão da noite.' : Campo.isolar().pode ? 'Você não tem luva, mas está de bota de borracha, e firma bem os dois pés antes de pegar na alavanca.' : 'Você não tem luva. Você pega numa alavanca de seccionadora de alta tensão com as mãos que tem.',
     'Puxa com as duas mãos e o corpo inteiro. Ela cede com um clique de catraca e depois um estouro surdo.',
     'O zumbido para.',
     'O silêncio depois dele enche os ouvidos.',
@@ -1680,7 +1680,7 @@ c10_desligou:{
     'Você acabou de desligar o que alguma coisa ali estava comendo.'
   ],
   ef:{flag:'desligou_a_usina',
-      hp:d=>Estado.contaItem('Luva de eletricista')>0 ? 0 : -4,
+      hp:d=>Estado.contaItem('Luva de eletricista')>0 ? 0 : Campo.isolar().pode ? -1 : -4,
       causa:'Arco elétrico na seccionadora',
       executar:d=>{ d.flags.c10_onde = 'subestacao'; d.flags.c10_desligada = true;
         const L=Estado.lend(145); L.encontros++; L.disposicao='hostil';
@@ -1925,7 +1925,7 @@ c10_conversa_longa:{
       executar:d=>{ c10_ate(6); const L=Estado.lend(145); if(L.disposicao!=='hostil') L.disposicao='passivo';
         return [{tipo:'mundo', texto:'Você passou uma noite conversando com uma Ave Lendária e não capturou nada.'}]; },
       rep:{eixo:'bom',delta:4,motivo:'Passou a noite inteira falando com quem ninguém falou'},
-      moral:20, hp:-4, causa:'Uma noite inteira sem dormir, no concreto',
+      moral:20, hp:d=>Campo.aquecer().pode ? -2 : -4, causa:'Uma noite inteira sem dormir, no concreto',
       umaVez:'c10_p1', pokemon:{dex:81, nivel:30, opcoes:{moral:45, historia:'Ficou depois que os outros foram embora. Foi {o} únic{o} que não voltou pro canto {dele}.'}},
       registrar:'Passou a noite conversando no galpão. Um Magnemite ficou.',
       presagio:'Um ficou. Ninguém te deu ele — ele ficou.'},

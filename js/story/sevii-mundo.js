@@ -216,13 +216,13 @@ Object.assign(LOJAS, {
     nome:'Mercearia do Cais',
     ar:'Corda, óleo, Poké Ball e pão no mesmo balcão. O dono pesa tudo na mesma balança, até a Poké Ball.',
     mult:1.1,
-    itens:['Poké Ball','Great Ball','Ultra Ball','Potion','Super Potion','Hyper Potion','Full Heal','Revive','Repelente','Ração','Pilha','Corda']
+    itens:['Poké Ball','Great Ball','Ultra Ball','Potion','Super Potion','Hyper Potion','Full Heal','Revive','Repel','Ração','Pilha','Corda']
   },
   ilha_dois: {
     nome:'A feira de Ilha Dois',
     ar:'Vinte barracas e um dono só pra cada coisa. A de pedra é de uma senhora que não baixa o preço e não explica de onde vem a pedra.',
     mult:1.0,
-    itens:['Great Ball','Ultra Ball','Super Potion','Hyper Potion','Full Heal','Revive','Pedra do Fogo','Pedra do Trovão','Pedra da Folha','Moon Stone','Ração','Bandagem']
+    itens:['Great Ball','Ultra Ball','Super Potion','Hyper Potion','Full Heal','Revive','Fire Stone','Thunder Stone','Leaf Stone','Moon Stone','Ração','Bandagem']
   },
   ilha_tres: {
     nome:'Loja da Ilha Três',
@@ -289,7 +289,7 @@ Object.assign(CONVERSAS, {
   ilha_dois:[
     [fala('o vendedor de lona', 'Aqui tudo tem preço, até a conversa. Essa é de graça porque você não perguntou nada.')],
     ['Um Smeargle pinta a placa de uma barraca com o rabo, e a dona da barraca corrige com um pincel de verdade, sem brigar.'],
-    [fala('a menina da barraca de pedra', 'A Pedra do Trovão é de Ilha Seis. Ninguém sabe disso. A minha avó sabe.')]
+    [fala('a menina da barraca de pedra', 'A Thunder Stone é de Ilha Seis. Ninguém sabe disso. A minha avó sabe.')]
   ],
   ilha_tres:[
     {cond:d=>Sevii.fase(d) < 4, texto:[fala('a balconista da Ilha Três', 'Fala baixo. Se o ronco passar, a gente entra.', 'baixo')]},

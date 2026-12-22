@@ -10,13 +10,13 @@ const PRECO_BASE = {
   /* o Max Revive não se vende em loja nenhuma, como nos jogos: o preço é
      o do balcão que compra (metade) */
   'Revive':1500, 'Max Revive':4000, 'Antidote':250, 'Full Heal':600,
-  'Bandagem':400, 'Ração':200, 'Água Fresca':250, 'Cantil':500,
-  'Éter':900, 'Elixir':2000, 'Boneco':700, 'Repelente':400,
+  'Bandagem':400, 'Ração':200, 'Fresh Water':250, 'Cantil':500,
+  'Ether':900, 'Elixir':2000, 'Boneco':700, 'Repel':400,
   'Corda':450, 'Lanterna':600, 'Pilha':180, 'Isca':150, 'Machado':900, 'Picareta':1100,
   'Máscara de pó':300, 'Bota de borracha':900, 'Cobertor térmico':1100,
   'Câmera descartável':800, 'Caderno de campo':350, 'Mapa de Kanto':600, 'Relógio':1500,
-  'Pedra do Fogo':4000, 'Pedra da Água':4000, 'Pedra do Trovão':4000,
-  'Pedra da Folha':4000, 'Moon Stone':6000, 'Pedra do Sol':6000,
+  'Fire Stone':4000, 'Water Stone':4000, 'Thunder Stone':4000,
+  'Leaf Stone':4000, 'Moon Stone':6000, 'Sun Stone':6000,
   /* o cabo custa o que custa a pedra rara: a troca que ninguém faz com
      você é um Alakazam, um Gengar, um Machamp ou um Golem */
   'Link Cable':6000,
@@ -53,13 +53,13 @@ const LOJAS = {
     nome:'Balcão da Ponte Sul',
     ar:'Atende pela janela, sem ninguém entrar. Tem geladeira de bebida e uma vitrine pequena com uma pedra azul que fica ali há anos.',
     mult:1.05,
-    itens:['Ração','Poké Ball','Potion','Antidote','Repelente','Água Fresca','Isca','Pedra da Água','Quick Claw','Soothe Bell']
+    itens:['Ração','Poké Ball','Potion','Antidote','Repel','Fresh Water','Isca','Water Stone','Quick Claw','Soothe Bell']
   },
   vermilion: {
     nome:'Armazém do Cais',
     ar:'Abre às cinco da manhã e vende comida, corda e Pokébola no mesmo balcão. Metade do estoque é importado e entra sem imposto por um caminho que ninguém comenta.',
     mult:0.9,
-    itens:['Ração','Poké Ball','Potion','Super Potion','Antidote','Repelente','Bota de borracha','Cobertor térmico','Câmera descartável','Relógio','Corda','Cantil','Focus Band','Leftovers','Mochila de resgate','Bolsa térmica']
+    itens:['Ração','Poké Ball','Potion','Super Potion','Antidote','Repel','Bota de borracha','Cobertor térmico','Câmera descartável','Relógio','Corda','Cantil','Focus Band','Leftovers','Mochila de resgate','Bolsa térmica']
   },
   lavender: {
     nome:'Casa Boa Memória',
@@ -77,16 +77,16 @@ const LOJAS = {
        itens:['Mapa de Kanto','Relógio','Caderno de campo','Pilha','Câmera descartável']},
       {n:2, nome:'2º · Artigos de treinador',
        ar:'Prateleira de Pokébola do chão ao teto, organizada por preço e não por tipo, o que irrita quem entende e ajuda quem não entende. No fundo, um expositor giratório de discos de TM com um cadeado que ninguém lembra a senha.',
-       itens:['Poké Ball','Great Ball','Repelente','Boneco','Corda','Isca',
+       itens:['Poké Ball','Great Ball','Repel','Boneco','Corda','Isca',
               'TM01 Mega Punch','TM05 Mega Kick','TM07 Horn Drill','TM09 Take Down','TM17 Submission','TM18 Counter','TM32 Double Team','TM33 Reflect','TM11 Sunny Day','TM18 Rain Dance','TM37 Sandstorm']},
       {n:3, nome:'3º · Cuidados',
        ar:'Cheiro de farmácia. Tem uma funcionária de jaleco que explica a diferença entre Potion e Super Potion umas quarenta vezes por dia e não perdeu a paciência ainda.',
-       itens:['Potion','Super Potion','Antidote','Revive','Bandagem','Éter','Elixir','PP Up']},
+       itens:['Potion','Super Potion','Antidote','Revive','Bandagem','Ether','Elixir','PP Up']},
       {n:4, nome:'4º · Pedras e evolução',
        ar:'Vitrine trancada, luz de cima, e um cartaz explicando que a loja não se responsabiliza por evolução feita por impulso.',
-       /* a Pedra do Sol só entra no catálogo com a Pokédex Nacional
+       /* a Sun Stone só entra no catálogo com a Pokédex Nacional
           (ESTOQUE_NACIONAL); sem estar num andar, ela nunca aparecia */
-       itens:['Pedra do Fogo','Pedra da Água','Pedra do Trovão','Pedra da Folha','Pedra do Sol','Link Cable']},
+       itens:['Fire Stone','Water Stone','Thunder Stone','Leaf Stone','Sun Stone','Link Cable']},
       {n:5, nome:'5º · Equipamento',
        ar:'Item segurado, um por Pokémon, cada um numa caixinha com a ficha técnica impressa em letra de máquina.',
        /* King's Rock, Metal Coat, Dragon Scale e Up-Grade só entram com a
@@ -95,27 +95,27 @@ const LOJAS = {
               "King's Rock",'Metal Coat','Dragon Scale','Up-Grade']},
       {n:6, nome:'6º · Lanchonete',
        ar:'Mesa de fórmica, máquina de refrigerante e a melhor vista de Celadon, que não é grande coisa mas é de graça.',
-       itens:['Água Fresca','Ração','Cantil','Cobertor térmico']},
+       itens:['Fresh Water','Ração','Cantil','Cobertor térmico']},
       {n:7, nome:'7º · Terraço',
        ar:'Duas máquinas automáticas, um bebedouro quebrado e três pessoas dando comida para um bando de Pidgey que claramente mora aqui.',
        itens:['Mochila sem marca','Mochila de sinalização','Mochila escolar','Mochila de estrada','Bolsa acetinada','Bolsa de algodão','Bolsa de vitrine','Bolsa de festa']}
     ],
-    itens:['Poké Ball','Great Ball','Potion','Super Potion','Revive','Antidote','Éter','Elixir','Boneco','Repelente','Ração','Mapa de Kanto','Relógio',
+    itens:['Poké Ball','Great Ball','Potion','Super Potion','Revive','Antidote','Ether','Elixir','Boneco','Repel','Ração','Mapa de Kanto','Relógio',
            'TM01 Mega Punch','TM05 Mega Kick','TM07 Horn Drill','TM09 Take Down','TM17 Submission','TM18 Counter','TM32 Double Team','TM33 Reflect','TM11 Sunny Day','TM18 Rain Dance','TM37 Sandstorm',
-           'Pedra do Fogo','Pedra da Água','Pedra do Trovão','Pedra da Folha','Link Cable',
+           'Fire Stone','Water Stone','Thunder Stone','Leaf Stone','Link Cable',
            'Leftovers','Focus Band','Muscle Band','Wise Glasses','Eviolite','Quick Claw','Soothe Bell','Amulet Coin','Mochila sem marca','Mochila de sinalização','Mochila escolar','Mochila de estrada','Bolsa acetinada','Bolsa de algodão','Bolsa de vitrine','Bolsa de festa','PP Up','Exp. Share']
   },
   fuchsia: {
     nome:'Posto da Zona Safári',
     ar:'Vende mais repelente que Poké Ball, e tem um cartaz explicando por quê. A fila é de gente de bermuda com chapéu novo.',
     mult:1.0,
-    itens:['Ração','Poké Ball','Great Ball','Ultra Ball','Super Potion','Revive','Full Heal','Repelente','Isca','Máscara de pó','Corda','Machado','Água Fresca','Mapa de Kanto','Antidote','Leftovers']
+    itens:['Ração','Poké Ball','Great Ball','Ultra Ball','Super Potion','Revive','Full Heal','Repel','Isca','Máscara de pó','Corda','Machado','Fresh Water','Mapa de Kanto','Antidote','Leftovers']
   },
   saffron: {
     nome:'Conveniência Silph — térreo',
     ar:'Fica no térreo de um prédio comercial e tem fila de gente de crachá na hora do almoço. Tudo é caro e tudo tem nota fiscal.',
     mult:1.3,
-    itens:['Ração','Great Ball','Super Potion','Hyper Potion','Full Heal','Revive','Repelente','Corda','Elixir','Éter','Caderno de campo','Câmera descartável','Relógio','Wise Glasses','Amulet Coin','Link Cable','Mochila sem marca','Bolsa discreta']
+    itens:['Ração','Great Ball','Super Potion','Hyper Potion','Full Heal','Revive','Repel','Corda','Elixir','Ether','Caderno de campo','Câmera descartável','Relógio','Wise Glasses','Amulet Coin','Link Cable','Mochila sem marca','Bolsa discreta']
   },
   /* a loja do saguão, entre o Centro e o corredor da ala, como a do
      Indigo Plateau nos jogos: é a única que vende Max Potion e Full
@@ -125,13 +125,13 @@ const LOJAS = {
     nome:'Loja do saguão',
     ar:'Fica no saguão, entre o Centro e o corredor da ala. A prateleira é curta e é a última antes das quatro portas.',
     mult:1.0,
-    itens:['Ultra Ball','Great Ball','Full Restore','Max Potion','Revive','Full Heal','Repelente','Ração']
+    itens:['Ultra Ball','Great Ball','Full Restore','Max Potion','Revive','Full Heal','Repel','Ração']
   },
   cinnabar: {
     nome:'Vitrine da Sra. Juna',
     ar:'É uma casa com uma vitrine. A dona atende de chinelo e leva tudo o que chega de barco, o que quer dizer que às vezes falta tudo.',
     mult:1.25,
-    itens:['Ração','Great Ball','Ultra Ball','Hyper Potion','Revive','Full Heal','Repelente','Corda','Cobertor térmico','Bandagem','Pedra do Fogo','Muscle Band']
+    itens:['Ração','Great Ball','Ultra Ball','Hyper Potion','Revive','Full Heal','Repel','Corda','Cobertor térmico','Bandagem','Fire Stone','Muscle Band']
   }
 };
 
@@ -153,11 +153,11 @@ function precoNaCidade(nome, idCidade){
 }
 
 /* O que a Pokédex Nacional destrava também aparece na prateleira.
-   Antes dela, a Pedra do Sol é uma pedra bonita sem uso conhecido
+   Antes dela, a Sun Stone é uma pedra bonita sem uso conhecido
    e ninguém importa pedra bonita sem uso conhecido. */
 const ESTOQUE_NACIONAL = {
-  celadon: ['Pedra do Sol', "King's Rock", 'Metal Coat', 'Dragon Scale', 'Up-Grade'],
-  cinnabar: ['Pedra do Sol'],
+  celadon: ['Sun Stone', "King's Rock", 'Metal Coat', 'Dragon Scale', 'Up-Grade'],
+  cinnabar: ['Sun Stone'],
   /* o Up-Grade é coisa da Silph */
   saffron: ['Up-Grade']
 };

@@ -192,16 +192,16 @@ const ITEM_SPRITE = {
   /* cura */
   'Potion':'potion', 'Super Potion':'super_potion', 'Hyper Potion':'hyper_potion',
   'Max Potion':'max_potion', 'Full Restore':'full_restore',
-  'Revive':'revive', 'Max Revive':'max_revive', 'Água Fresca':'fresh_water',
-  'Éter':'ether', 'Elixir':'elixir',
+  'Revive':'revive', 'Max Revive':'max_revive', 'Fresh Water':'fresh_water',
+  'Ether':'ether', 'Elixir':'elixir',
   /* status */
   'Antidote':'antidote', 'Full Heal':'full_heal',
   /* campo */
-  'Repelente':'repel', 'Corda':'escape_rope', 'Mapa de Kanto':'town_map',
+  'Repel':'repel', 'Corda':'escape_rope', 'Mapa de Kanto':'town_map',
   'Boneco':'poke_doll',
   /* evolução */
-  'Moon Stone':'moon_stone', 'Pedra do Fogo':'fire_stone', 'Pedra da Água':'water_stone',
-  'Pedra do Trovão':'thunder_stone', 'Pedra da Folha':'leaf_stone', 'Pedra do Sol':'sun_stone',
+  'Moon Stone':'moon_stone', 'Fire Stone':'fire_stone', 'Water Stone':'water_stone',
+  'Thunder Stone':'thunder_stone', 'Leaf Stone':'leaf_stone', 'Sun Stone':'sun_stone',
   /* o cabo: o Linking Cord da pokeemerald-expansion (base de ROM hack),
      o mesmo desenho em 24×24 no meio do quadro de 30 */
   'Link Cable':'link_cable',

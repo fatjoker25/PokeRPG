@@ -584,7 +584,7 @@ const Exploracao = {
     this.tela(primeiraVez ? [{tipo:'info', texto:'Você nunca esteve aqui.'}] : null);
   },
 
-  /* Um selvagem que aparece enquanto você faz outra coisa. Repelente
+  /* Um selvagem que aparece enquanto você faz outra coisa. Repel
      segura; gente da estrada, não. Devolve true se a tela virou briga. */
   surge(situacao){
     const L = Mundo.atual();
@@ -741,7 +741,19 @@ const Exploracao = {
       texto = [falhaDeVasculhar(L.ambiente)];
     }
     Estado.salvar('auto');
-    this.tela(texto.map(x => ({tipo:'info', texto:x})).concat(gasto));
+    this.tela(texto.map(x => ({tipo:'info', texto:x})).concat(gasto, t.grau === 'falha' ? this.poeiraDoVasculhar(L) : []));
+  },
+
+  /* Vasculhar pedra seca levanta pó: a falha em caverna, montanha e
+     vulcão custa 1 de HP a quem não tem máscara (nunca o último), e a
+     máscara segura (folha de regras, "Ferramenta no vasculhar") */
+  poeiraDoVasculhar(L){
+    if (!AMBIENTES_DE_POEIRA.includes(L.ambiente) || typeof Campo === 'undefined') return [];
+    if (Campo.respirar().pode) return [{tipo:'eco', texto:'A máscara de pó segura a poeira que você levantou.'}];
+    if (Estado.j.hp <= 1) return [];
+    Estado.ferir(1, 'Poeira de pedra');
+    Estado.salvar('auto');
+    return [{tipo:'dano', texto:'O pó de pedra que você levantou fica na garganta o resto do dia.'}];
   },
 
   treinar(){
@@ -877,17 +889,29 @@ const Exploracao = {
     this.toque();
     if (this.surge('acampar')) return;
     /* Dormir no chão é um teste de corpo. Resistência decide quanto
-       do dia seguinte você recupera de verdade. */
-    const t = Dados.teste(Estado.j.status.resistencia, 5, 'Resistência');
-    const prop = {critico:0.55, sucesso:0.42, parcial:0.30, falha:0.18}[t.grau];
-    const meu  = {critico:8, sucesso:6, parcial:4, falha:2}[t.grau];
+       do dia seguinte você recupera de verdade. O cobertor térmico dá
+       +1 dado; no frio (montanha e as Seafoam), quem dorme sem ele não
+       recupera nada e perde 2 de HP na noite (nunca o último), e o
+       time recupera no máximo o do parcial. */
+    const cobertor = typeof Campo !== 'undefined' && Campo.aquecer().pode;
+    const frio = LUGARES_FRIOS.has(Mundo.id()) || AMBIENTES_FRIOS.includes(L.ambiente);
+    const t = Dados.teste(Estado.j.status.resistencia + (cobertor ? 1 : 0), 5, cobertor ? 'Resistência + cobertor' : 'Resistência');
+    const grau = frio && !cobertor && (t.grau === 'critico' || t.grau === 'sucesso') ? 'parcial' : t.grau;
+    const prop = {critico:0.55, sucesso:0.42, parcial:0.30, falha:0.18}[grau];
+    const meu  = {critico:8, sucesso:6, parcial:4, falha:2}[grau];
     Estado.dados.time.forEach(p => { if (!p.morto) p.hp = Math.min(p.hpMax, p.hp + Math.ceil(p.hpMax * prop)); });
-    Estado.curarJogador(meu);
+    const extra = [];
+    if (frio && !cobertor){
+      const dano = Math.min(2, Estado.j.hp - 1);
+      if (dano > 0) Estado.ferir(dano, 'Noite de frio sem cobertor');
+      extra.push({tipo:'dano', texto:'O frio sobe do chão a noite inteira, e você acorda mais cansad{o|a} do que deitou.'});
+    } else Estado.curarJogador(meu);
+    if (frio && cobertor) extra.push({tipo:'eco', texto:'O cobertor térmico estala a noite inteira com o vento, e dentro dele não entra frio.'});
     Estado.salvar('auto');
     /* monta, a noite, acorda: o lugar muda o acampamento, e o time
        aparece na noite pelo nome */
-    const linhas = textoDoAcampamento(L.ambiente, t.grau);
-    this.tela(linhas.map((texto, i) => ({tipo: i === linhas.length - 1 ? 'cura' : 'info', texto})));
+    const linhas = textoDoAcampamento(L.ambiente, grau);
+    this.tela(linhas.map((texto, i) => ({tipo: i === linhas.length - 1 ? 'cura' : 'info', texto})).concat(extra));
   },
 
   andar(){

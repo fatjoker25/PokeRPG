@@ -167,7 +167,7 @@ const TAREFAS = [
         `Na saída, as doze fazem fila pra encostar em ${n}. ${pr.Ele} deixa todas.`
       ];
     },
-    premio:{dinheiro:300, itens:{'Potion':2, 'Repelente':1}, rep:'Levou um Pokémon pra escolinha de Viridian ver de perto'}
+    premio:{dinheiro:300, itens:{'Potion':2, 'Repel':1}, rep:'Levou um Pokémon pra escolinha de Viridian ver de perto'}
   }
 },
 
@@ -301,7 +301,7 @@ const TAREFAS = [
       'Em meia hora o acampamento inteiro está em volta da panela, cada um com a sua caneca.',
       fala('Mack', 'A primeira é sua. E leva isso: o seu time também sobe essa trilha.', null, 'Ele embrulha umas porções de Ração num pano de prato.')
     ],
-    premio:{itens:{'Ração':2, 'Super Potion':1, 'Éter':1}, rep:'Trouxe cogumelo pra sopa dos montanhistas da Rota 3'}
+    premio:{itens:{'Ração':2, 'Super Potion':1, 'Ether':1}, rep:'Trouxe cogumelo pra sopa dos montanhistas da Rota 3'}
   }
 },
 
@@ -610,7 +610,7 @@ const TAREFAS = [
         ? fala('Elowen', 'A caixinha do meu tio está na janela. Ainda engasga na quarta nota.') : '',
       fala('Elowen', 'Obrigada. Como a minha mãe dizia: obrigada por mim e por quem não pode dizer.', 'baixo')
     ],
-    premio:{dinheiro:500, itens:{'Repelente':3, 'Full Heal':1}, rep:'Levou flores pra Torre de Lavender na semana da vigília'}
+    premio:{dinheiro:500, itens:{'Repel':3, 'Full Heal':1}, rep:'Levou flores pra Torre de Lavender na semana da vigília'}
   }
 },
 

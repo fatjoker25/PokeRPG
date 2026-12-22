@@ -139,6 +139,26 @@ const Campo = {
     return {pode:false, falta:'uma lanterna com pilha, ou um Pokémon que dê luz'};
   },
 
+  /* As quatro de gente, que não abrem caminho no mapa: corda pra subir e
+     descer onde não tem degrau, máscara pra poeira de pedra, bota de
+     borracha pra cabo energizado, cobertor pro frio. Elas pesam nas
+     cenas que machucavam (o choque do cabo, a noite fria, a queda do
+     muro) e numa porta cada (cap. 4, a fenda e a poeira da detonação);
+     a máscara também no vasculhar de caverna, montanha e vulcão, e o
+     cobertor no acampar (exploracao.js). Tudo na folha de regras. */
+  descer(){
+    return this._tem('Corda') ? {pode:true, como:'com a corda'} : {pode:false, falta:'uma corda'};
+  },
+  respirar(){
+    return this._tem('Máscara de pó') ? {pode:true, como:'com a máscara de pó'} : {pode:false, falta:'uma máscara de pó'};
+  },
+  isolar(){
+    return this._tem('Bota de borracha') ? {pode:true, como:'com a bota de borracha'} : {pode:false, falta:'uma bota de borracha'};
+  },
+  aquecer(){
+    return this._tem('Cobertor térmico') ? {pode:true, como:'com o cobertor térmico'} : {pode:false, falta:'um cobertor térmico'};
+  },
+
   /* usado pela folha de regras e pela ficha do time */
   resumo(){
     return [
@@ -147,7 +167,11 @@ const Campo = {
       ['Atravessar', this.surfar()],
       ['Voar',     this.voar()],
       ['Forçar',   this.forcar()],
-      ['Iluminar', this.iluminar()]
+      ['Iluminar', this.iluminar()],
+      ['Descer com corda', this.descer()],
+      ['Respirar na poeira', this.respirar()],
+      ['Pisar perto de cabo', this.isolar()],
+      ['Aguentar o frio', this.aquecer()]
     ];
   }
 };

@@ -39,32 +39,32 @@ const PRESENTE_DA_CIDADE_ESPERA_DIAS = 14;     // o mesmo morador dá de novo s�
 /* O que a pessoa separa pra você, pela afinidade: vale o primeiro degrau
    que cabe, de cima pra baixo. Cada item é [nome, quantidade, peso]. */
 const PRESENTES_POR_AFINIDADE = [
-  {min:8, nome:'de confiança', itens:[['Pedra do Sol', 1, 2], ['Moon Stone', 1, 2], ['PP Up', 1, 2], ['Elixir', 2, 2], ['Revive', 2, 2], ['Max Revive', 1, 1], ['Ultra Ball', 3, 2]]},
+  {min:8, nome:'de confiança', itens:[['Sun Stone', 1, 2], ['Moon Stone', 1, 2], ['PP Up', 1, 2], ['Elixir', 2, 2], ['Revive', 2, 2], ['Max Revive', 1, 1], ['Ultra Ball', 3, 2]]},
   {min:5, nome:'próximo', itens:[['Hyper Potion', 2, 3], ['Max Potion', 1, 1], ['Ultra Ball', 2, 3], ['Revive', 1, 2], ['Moon Stone', 1, 1],
-    ['Pedra do Fogo', 1, 1], ['Pedra da Água', 1, 1], ['Pedra do Trovão', 1, 1], ['Pedra da Folha', 1, 1]]},
-  {min:3, nome:'amigo', itens:[['Super Potion', 2, 3], ['Great Ball', 3, 3], ['Repelente', 2, 2], ['Full Heal', 2, 2], ['Éter', 1, 1], ['Ração', 4, 2]]},
-  {min:1, nome:'conhecido', itens:[['Potion', 2, 3], ['Poké Ball', 3, 3], ['Ração', 2, 3], ['Antidote', 2, 2], ['Água Fresca', 2, 1]]}
+    ['Fire Stone', 1, 1], ['Water Stone', 1, 1], ['Thunder Stone', 1, 1], ['Leaf Stone', 1, 1]]},
+  {min:3, nome:'amigo', itens:[['Super Potion', 2, 3], ['Great Ball', 3, 3], ['Repel', 2, 2], ['Full Heal', 2, 2], ['Ether', 1, 1], ['Ração', 4, 2]]},
+  {min:1, nome:'conhecido', itens:[['Potion', 2, 3], ['Poké Ball', 3, 3], ['Ração', 2, 3], ['Antidote', 2, 2], ['Fresh Water', 2, 1]]}
 ];
 
 /* O que quem mora na cidade te dá depois de uma conversa, pelo seu
    Carisma: vale o primeiro degrau que cabe, e o crítico sobe um. */
 const PRESENTES_DA_CIDADE = [
-  {min:5, itens:[['Moon Stone', 1, 1], ['Pedra do Fogo', 1, 1], ['Pedra da Água', 1, 1], ['Pedra do Trovão', 1, 1], ['Pedra da Folha', 1, 1], ['PP Up', 1, 1], ['Elixir', 1, 1]]},
-  {min:4, itens:[['Hyper Potion', 1, 3], ['Ultra Ball', 1, 3], ['Revive', 1, 2], ['Éter', 1, 2]]},
-  {min:3, itens:[['Super Potion', 1, 3], ['Great Ball', 1, 3], ['Repelente', 1, 2], ['Full Heal', 1, 2]]},
-  {min:1, itens:[['Potion', 1, 3], ['Poké Ball', 1, 3], ['Ração', 1, 3], ['Antidote', 1, 2], ['Água Fresca', 1, 2]]}
+  {min:5, itens:[['Moon Stone', 1, 1], ['Fire Stone', 1, 1], ['Water Stone', 1, 1], ['Thunder Stone', 1, 1], ['Leaf Stone', 1, 1], ['PP Up', 1, 1], ['Elixir', 1, 1]]},
+  {min:4, itens:[['Hyper Potion', 1, 3], ['Ultra Ball', 1, 3], ['Revive', 1, 2], ['Ether', 1, 2]]},
+  {min:3, itens:[['Super Potion', 1, 3], ['Great Ball', 1, 3], ['Repel', 1, 2], ['Full Heal', 1, 2]]},
+  {min:1, itens:[['Potion', 1, 3], ['Poké Ball', 1, 3], ['Ração', 1, 3], ['Antidote', 1, 2], ['Fresh Water', 1, 2]]}
 ];
 
 /* o líder que chega ao degrau das pedras separa, metade das vezes, a do tipo dele */
-const PEDRA_DO_CONTATO = {brock:'Moon Stone', misty:'Pedra da Água', surge:'Pedra do Trovão', erika:'Pedra da Folha', blaine:'Pedra do Fogo'};
+const PEDRA_DO_CONTATO = {brock:'Moon Stone', misty:'Water Stone', surge:'Thunder Stone', erika:'Leaf Stone', blaine:'Fire Stone'};
 
 /* o item na boca de quem conta: a Pokébola é Pokébola na narração (o
    aviso diz qual), e o resto vai com artigo */
 const ITEM_NA_NARRACAO = {
   'Poké Ball':'uma Pokébola', 'Great Ball':'uma Pokébola', 'Ultra Ball':'uma Pokébola',
-  'Ração':'um pacote de Ração', 'Água Fresca':'uma garrafa de Água Fresca',
-  'Antidote':'um Antidote', 'Repelente':'um Repelente', 'Full Heal':'um Full Heal', 'Revive':'um Revive',
-  'Éter':'um Éter', 'Elixir':'um Elixir', 'PP Up':'um PP Up'
+  'Ração':'um pacote de Ração', 'Fresh Water':'uma garrafa de Fresh Water',
+  'Antidote':'um Antidote', 'Repel':'um Repel', 'Full Heal':'um Full Heal', 'Revive':'um Revive',
+  'Ether':'um Ether', 'Elixir':'um Elixir', 'PP Up':'um PP Up'
 };
 function coisaDoPresente(item, qtd){
   if (qtd > 1) return Dados.escolher(['um saquinho de papel', 'um pacote amarrado com barbante', 'uma sacola dobrada']);

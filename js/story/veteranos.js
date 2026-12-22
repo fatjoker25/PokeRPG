@@ -146,8 +146,8 @@ const VETERANOS = [
       fala('Morgan', 'Éter que eu mesmo faço. Não pergunta a receita.')
     ],
     recompensa:()=>{
-      Estado.darItem('Éter', 3);
-      const avisos = [{tipo:'item', texto:'3× Éter'}];
+      Estado.darItem('Ether', 3);
+      const avisos = [{tipo:'item', texto:'3× Ether'}];
       Estado.dados.time.filter(p => !p.morto).forEach(p => {
         ganharExp(p, Math.round(p.nivel * p.nivel * 2.5 + 60));
       });
@@ -337,9 +337,9 @@ const VETERANOS = [
       fala('Corinne', 'Eu devia ter feito isso faz tempo. Eu precisava de alguém do lado.', 'baixo')
     ],
     recompensa:()=>{
-      Estado.darItem('Pedra do Sol', 1); Estado.darItem('Pedra da Folha', 1); Estado.j.dinheiro += 8000;
+      Estado.darItem('Sun Stone', 1); Estado.darItem('Leaf Stone', 1); Estado.j.dinheiro += 8000;
       const r = Estado.mudarRep('bom', 2, 'Fez um colecionador de Celadon abrir as quarenta vitrines', {rep:{notorio:true, peso:3}});
-      const av = [{tipo:'item', texto:'+8.000 ₽ · Pedra do Sol · Pedra da Folha'}];
+      const av = [{tipo:'item', texto:'+8.000 ₽ · Sun Stone · Leaf Stone'}];
       if (r && r.mudou) av.push({tipo:'rep', texto:`Reputação: ${r.de} → ${r.para}`});
       return av;
     }
@@ -458,8 +458,8 @@ const VETERANOS = [
       fala('Quinn', 'Eles voltam. Mas voltam devagar. Às vezes é só isso que dá pra fazer.')
     ],
     recompensa:()=>{
-      Estado.darItem('Repelente', 5); Estado.darItem('Hyper Potion', 2); Estado.j.dinheiro += 7000;
-      return [{tipo:'item', texto:'+7.000 ₽ · 5× Repelente · 2× Hyper Potion'}];
+      Estado.darItem('Repel', 5); Estado.darItem('Hyper Potion', 2); Estado.j.dinheiro += 7000;
+      return [{tipo:'item', texto:'+7.000 ₽ · 5× Repel · 2× Hyper Potion'}];
     }
   }
 },
@@ -632,8 +632,8 @@ const VETERANOS = [
       fala('Maxine', 'Obrigada. Eu vou escrever no relatório que foi um "evento térmico". Ninguém lê relatório mesmo.')
     ],
     recompensa:()=>{
-      Estado.darItem('Pedra do Fogo', 1); Estado.darItem('Full Heal', 3); Estado.j.dinheiro += 8000;
-      return [{tipo:'item', texto:'+8.000 ₽ · Pedra do Fogo · 3× Full Heal'}];
+      Estado.darItem('Fire Stone', 1); Estado.darItem('Full Heal', 3); Estado.j.dinheiro += 8000;
+      return [{tipo:'item', texto:'+8.000 ₽ · Fire Stone · 3× Full Heal'}];
     }
   }
 },

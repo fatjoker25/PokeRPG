@@ -341,6 +341,7 @@ c13_ab_o_frio:{
   texto:[
     'Você acorda em Fuchsia com frio e leva um tempo pra entender que isso é um problema.',
     d=>`Fuchsia não tem frio. Fuchsia é a cidade mais ao sul de Kanto, o mês é ${c13_mes(d, 0)}, e ontem você dormiu por cima do cobertor.`,
+    ()=>Campo.aquecer().pode ? 'De madrugada você acordou, tirou o cobertor térmico da mochila e se enrolou nele inteiro, e é por isso que a sua mão ainda obedece.' : '',
     'Na rua, o termômetro da farmácia marca onze graus e tem uma fila na frente da farmácia, e a fila é de gente comprando as mesmas duas coisas: meia e pomada.',
     d=>{
       const p = d.time[0];
@@ -350,7 +351,7 @@ c13_ab_o_frio:{
     'A padaria está sem pão porque o padeiro não veio. A escola soltou os alunos. Um homem passa com um ventilador debaixo do braço, indo devolver.',
     'E todo mundo, todo mundo mesmo, está andando no mesmo sentido: pro sul, pro cais.'
   ],
-  ef:{hp:-2, causa:'Frio sem agasalho', flag:'o_frio_chegou_na_cidade',
+  ef:{hp:d=>Campo.aquecer().pode ? 0 : -2, causa:'Frio sem agasalho', flag:'o_frio_chegou_na_cidade',
       registrar:d=>`Fuchsia amanheceu com onze graus em ${c13_mes(d, 0)}. A cidade inteira foi pro cais.`},
   escolhas:[
     {texto:'Ir junto com todo mundo pro cais.', vai:'c13_cais'},
@@ -2240,11 +2241,12 @@ c13_salvou_o_filhote:{
     'Você bate em três paredes.',
     'Lá fora, o vento de dois graus parece morno.',
     'O Sr. Dane vê você sair da caverna com a jaqueta cheia e abre o casaco dele sem falar nada, e vocês fazem a travessia com o filhote entre os dois.',
-    'Ele começa a tremer na terceira hora, e tremer é a melhor notícia do dia, porque tremer custa energia e ele decidiu que valia a pena gastar.'
+    'Ele começa a tremer na terceira hora, e tremer é a melhor notícia do dia, porque tremer custa energia e ele decidiu que valia a pena gastar.',
+    ()=>Campo.aquecer().pode ? 'No meio da travessia você lembra do cobertor térmico no fundo da mochila e enrola vocês três nele, o filhote no meio. O prateado estala com o vento.' : ''
   ],
   ef:{flag:'salvou_o_filhote', moral:6,
       executar:()=>{ Relogio.avancar(3); return []; },
-      hp:-4, causa:'Três horas de travessia molhado e no frio',
+      hp:d=>Campo.aquecer().pode ? -2 : -4, causa:'Três horas de travessia molhado e no frio',
       rep:{eixo:'bom', delta:3, motivo:'Tirou um filhote de Seel das Seafoam dentro da própria jaqueta.'},
       registrar:'Tirou um Seel filhote das Seafoam. Ele chegou vivo a Fuchsia, tremendo.',
       presagio:'Ele viu de onde você tirou ele. E não foi só ele que viu.'},
@@ -2865,7 +2867,7 @@ c13_rocha_alta:{
   ],
   ef:{flag:['sobreviveu_a_onda'],
       rep:{eixo:'bom',delta:6,motivo:'Lembrou do que o velho falou'},
-      moral:20, hp:-4, causa:'Escalada de doze metros em quatro minutos',
+      moral:20, hp:d=>Campo.descer().pode ? -1 : -4, causa:'Escalada de doze metros em quatro minutos',
       npc:{nome:'Sr. Dane', opiniao:10, memoria:'Ficou de proa para o mar a quarenta metros e o barco do pai dele aguentou.'},
       registrar:'O mar subiu três metros de uma vez e desceu. Todos sobreviveram.',
       presagio:'Porque ele sabia. Setenta e quatro anos de saber.'},

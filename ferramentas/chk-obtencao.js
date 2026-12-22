@@ -135,7 +135,7 @@ const fechar = () => {
         if (EVO_TROCA[d] && TROCA_QUE_EVOLUI.has(d)) alvos.push([EVO_TROCA[d], `troca de ${e.nome}`]);
         else if (EVO_TROCA[d] && CABO_NA_LOJA) alvos.push([EVO_TROCA[d], `Link Cable em ${e.nome}`]);
         /* as de Johto, com a Pokédex Nacional: amizade (moral 90), a
-           Pedra do Sol, o Link Cable com o item da troca e o nível dos bebês */
+           Sun Stone, o Link Cable com o item da troca e o nível dos bebês */
         if (EVO_JOHTO_AMIZADE[d]) alvos.push([EVO_JOHTO_AMIZADE[d], `amizade de ${e.nome}`]);
         if (d === 133) alvos.push([197, 'amizade de Eevee, de noite']);
         for (const [pedra, pares] of Object.entries(PEDRAS_JOHTO))

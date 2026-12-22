@@ -1262,10 +1262,11 @@ c5_cortou_cabo:{
   texto:[
     'Você não tem alicate. Você tem uma pedra e teimosia.',
     'Leva dezoito minutos e no fim você consegue: o cabo abre, solta um estalo seco e uma faísca que te joga sentad{o|a}, e lá dentro da caverna, muito longe, a luz que você nem sabia que existia apaga.',
+    ()=>Campo.isolar().pode ? 'A sola de borracha da bota segura o resto. O braço formiga até o ombro, e só.' : '',
     'O escuro que vem depois é absoluto por três segundos, até você lembrar da lanterna.',
     'E aí começam as vozes. Adultas. Bravas. Vindo de dentro, ecoando de um jeito que não dá pra saber a distância.'
   ],
-  ef:{hp:-4, causa:'Choque ao cortar o cabo do Monte da Lua', flag:'cortou_o_cabo',
+  ef:{hp:d=>Campo.isolar().pode ? -1 : -4, causa:'Choque ao cortar o cabo do Monte da Lua', flag:'cortou_o_cabo',
       registrar:'Cortou o cabo de energia da operação do Monte da Lua.',
       presagio:'Você acabou de anunciar sua chegada da maneira mais barulhenta possível.'},
   escolhas:[

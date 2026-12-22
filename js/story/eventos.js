@@ -2450,7 +2450,7 @@ caverna:[
   escolhas:[
     {texto:'Ir ver de onde vem a água.',
      teste:{status:'percepcao', dificuldade:6, nomeStatus:'Percepção', eixo:'discricao'},
-     bom:{ef:{flag:'achou_a_poca', itens:{'Água Fresca':1},
+     bom:{ef:{flag:'achou_a_poca', itens:{'Fresh Water':1},
               registrar:'Achou uma poça de água limpa no túnel, filtrada pela pedra.'},
           resultado:[
             'Vinte metros pra dentro tem uma poça rasa de água limpíssima, filtrada por pedra, com areia branca no fundo.',
